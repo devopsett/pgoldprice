@@ -1,8 +1,8 @@
 {
-"name": "Rekod Harga GAP - Public Gold",
-"short_name": "Harga GAP",
+"name": "PGold Price",
+"short_name": "PGold Price",
 "description": "Aplikasi Rekod Harga Harian Emas GAP Public Gold",
-"start_url": "./index.html",
+"start_url": "./admin.html",
 "scope": "./",
 "display": "standalone",
 "orientation": "portrait",
