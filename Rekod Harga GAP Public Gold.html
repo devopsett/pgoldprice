@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="ms" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rekod Harga GAP - Emas Sheikh</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            gold: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="relative bg-[#060913] text-slate-100 font-sans min-h-screen antialiased selection:bg-amber-400 selection:text-slate-950 overflow-x-hidden pb-24 lg:pb-10">
+
+  <!-- Ambient Glassmorphic Background Orbs -->
+  <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+    <div class="absolute -top-24 -left-24 w-80 h-80 sm:w-[28rem] sm:h-[28rem] rounded-full bg-amber-500/20 blur-[110px]"></div>
+    <div class="absolute top-1/3 -right-24 w-72 h-72 sm:w-[26rem] sm:h-[26rem] rounded-full bg-emerald-500/15 blur-[110px]"></div>
+    <div class="absolute -bottom-24 left-1/4 w-80 h-80 sm:w-[30rem] sm:h-[30rem] rounded-full bg-indigo-500/15 blur-[120px]"></div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-sm z-50 transform transition-all duration-300 -translate-y-full sm:translate-y-0 sm:translate-x-full opacity-0 pointer-events-none">
+    <div id="toastContent" class="flex items-center gap-3 px-4 py-3.5 rounded-2xl shadow-2xl border bg-slate-900/80 backdrop-blur-xl border-amber-400/30 text-slate-100 text-sm font-medium">
+      <span id="toastIcon" class="text-lg shrink-0">✨</span>
+      <span id="toastMessage" class="leading-snug">Mesej berjaya disalin!</span>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal (Pengganti confirm()) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-md p-4">
+    <div class="bg-slate-900/85 backdrop-blur-2xl border border-white/15 rounded-3xl max-w-sm w-full p-6 shadow-2xl">
+      <h3 class="text-lg font-bold text-white mb-2" id="modalTitle">Sahkan Tindakan</h3>
+      <p class="text-sm text-slate-300 mb-6 leading-relaxed" id="modalDesc">Adakah anda pasti mahu memadam rekod ini?</p>
+      <div class="flex justify-end gap-3">
+        <button onclick="closeModal()" class="px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/15 text-slate-200 text-sm font-medium transition">
+          Batal
+        </button>
+        <button id="modalConfirmBtn" class="px-5 py-3 rounded-2xl bg-rose-500 hover:bg-rose-400 text-white text-sm font-semibold transition shadow-lg shadow-rose-500/25">
+          Ya, Padam
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header Bar (Glassmorphic) -->
+  <header class="sticky top-0 z-30 bg-slate-950/55 backdrop-blur-2xl border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-2xl bg-gradient-to-br from-amber-300 via-amber-500 to-amber-600 flex items-center justify-center text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-amber-500/25 ring-1 ring-white/30">
+          999.9
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-xl font-bold text-white tracking-tight truncate">Rekod Harga GAP</h1>
+            <span id="localSaveBadge" class="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-emerald-400/15 text-emerald-300 border border-emerald-400/30 shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Local Saved
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-400 truncate">Emas Sheikh • Simpanan Data Tempatan</p>
+        </div>
+      </div>
+
+      <!-- Penapis Bulan & Statistik Ringkas -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center bg-white/[0.06] backdrop-blur-md border border-white/15 rounded-2xl px-2.5 sm:px-3 py-2">
+          <span class="hidden sm:inline text-xs text-slate-300 mr-2">Bulan:</span>
+          <input type="month" id="monthFilter" value="2026-11" onchange="onMonthChange()"
+            class="bg-transparent text-xs sm:text-sm font-semibold text-amber-300 focus:outline-none cursor-pointer">
+        </div>
+        <button onclick="promptResetMonth()" title="Kosongkan rekod bulan ini"
+          class="p-2.5 rounded-2xl bg-white/[0.06] hover:bg-rose-500/20 border border-white/15 hover:border-rose-400/40 text-slate-300 hover:text-rose-300 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Grid -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-6 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+
+    <!-- Left Column: Input Harga & Senarai Harian (7 cols) -->
+    <div id="sectionInput" class="lg:col-span-7 space-y-5 sm:space-y-6">
+
+      <!-- Kad Statistik Cepat (Glass Cards) -->
+      <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
+        <div class="bg-white/[0.06] backdrop-blur-xl border border-white/15 rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 shadow-xl shadow-black/20">
+          <span class="text-[11px] sm:text-xs text-slate-300 block">Harga Terkini</span>
+          <div class="flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-1.5 mt-1">
+            <span id="statLatest" class="text-lg sm:text-2xl font-extrabold text-amber-300">RM524</span>
+            <span id="statDiff" class="text-[11px] sm:text-xs font-semibold text-slate-400">--</span>
+          </div>
+        </div>
+        <div class="bg-white/[0.06] backdrop-blur-xl border border-white/15 rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 shadow-xl shadow-black/20">
+          <span class="text-[11px] sm:text-xs text-slate-300 block">Tertinggi</span>
+          <span id="statHigh" class="text-lg sm:text-2xl font-extrabold text-emerald-300 mt-1 block">RM583</span>
+        </div>
+        <div class="bg-white/[0.06] backdrop-blur-xl border border-white/15 rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 shadow-xl shadow-black/20">
+          <span class="text-[11px] sm:text-xs text-slate-300 block">Terendah</span>
+          <span id="statLow" class="text-lg sm:text-2xl font-extrabold text-sky-300 mt-1 block">RM494</span>
+        </div>
+      </div>
+
+      <!-- Kad Tambah / Kemaskini Harga -->
+      <div class="bg-white/[0.06] backdrop-blur-xl border border-white/15 rounded-3xl p-4 sm:p-6 shadow-2xl shadow-black/30">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_10px_#fbbf24]"></span>
+            Rekod Perubahan Harga
+          </h2>
+          <span id="todayBadge" class="text-[11px] text-amber-200/90 bg-amber-500/15 border border-amber-400/25 px-2.5 py-1 rounded-full">
+            Input Pantas
+          </span>
+        </div>
+
+        <form onsubmit="handleAddPrice(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <div class="sm:col-span-5">
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">Tarikh</label>
+            <input type="date" id="dateInput" required
+              class="w-full bg-slate-950/60 backdrop-blur-md border border-white/15 rounded-2xl px-3.5 py-3.5 text-sm text-white focus:outline-none focus:border-amber-400 transition">
+          </div>
+          <div class="sm:col-span-4">
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">Harga 1g GAP (RM)</label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-bold">RM</span>
+              <input type="number" id="priceInput" placeholder="524" min="1" step="1" required inputmode="numeric"
+                class="w-full bg-slate-950/60 backdrop-blur-md border border-white/15 rounded-2xl pl-11 pr-3.5 py-3.5 text-base font-bold text-amber-300 focus:outline-none focus:border-amber-400 transition">
+            </div>
+          </div>
+          <div class="sm:col-span-3 flex items-end">
+            <button type="submit"
+              class="w-full bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-extrabold py-3.5 px-4 rounded-2xl transition shadow-lg shadow-amber-500/25 text-sm flex items-center justify-center gap-1.5 active:scale-[0.98]">
+              <span>+ Rekod</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Butang Pantas Simulasi -->
+        <div class="mt-4 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="text-slate-300">Tindakan pantas:</span>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="quickAdjust(-5)" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-400/25 font-semibold transition active:scale-95">
+              -RM5
+            </button>
+            <button type="button" onclick="quickAdjust(5)" class="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-400/25 font-semibold transition active:scale-95">
+              +RM5
+            </button>
+            <button type="button" onclick="undoLastOnSelectedDate()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 border border-white/15 font-medium transition active:scale-95">
+              ↩ Undo Terakhir
+            </button>
+          </div>
+        </div>
+
+        <!-- Pengurusan Data Local (Backup & Restore) -->
+        <div class="mt-3 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="text-slate-400 flex items-center gap-1.5">
+            <span>💾</span> Data disimpan kekal dalam peranti ini
+          </span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="exportLocalBackup()" class="px-2.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/15 text-slate-200 border border-white/15 font-medium transition active:scale-95">
+              ⬇️ Backup
+            </button>
+            <button type="button" onclick="triggerImportBackup()" class="px-2.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/15 text-slate-200 border border-white/15 font-medium transition active:scale-95">
+              ⬆️ Restore
+            </button>
+            <input type="file" id="backupFileInput" accept=".json" class="hidden" onchange="handleImportBackup(event)">
+          </div>
+        </div>
+      </div>
+
+      <!-- Senarai Rekod Harian (Boleh Klik / Padam) -->
+      <div class="bg-white/[0.06] backdrop-blur-xl border border-white/15 rounded-3xl p-4 sm:p-6 shadow-2xl shadow-black/30">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white">Log Pergerakan Harian</h2>
+            <p class="text-[11px] sm:text-xs text-slate-300 mt-0.5">Tap <span class="text-rose-300 font-bold">×</span> pada harga untuk padam angka tertentu.</p>
+          </div>
+          <span id="recordCountBadge" class="text-[11px] sm:text-xs font-semibold px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/25 text-amber-300 shrink-0">
+            30 Hari
+          </span>
+        </div>
+
+        <div id="dailyListContainer" class="space-y-2.5 max-h-[380px] sm:max-h-[420px] overflow-y-auto pr-1">
+          <!-- Item akan dijana oleh JavaScript -->
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Right Column: Penjana & Preview Mesej WhatsApp (5 cols) -->
+    <div id="sectionPreview" class="lg:col-span-5">
+      <div class="bg-white/[0.07] backdrop-blur-2xl border border-white/15 rounded-3xl p-4 sm:p-6 shadow-2xl shadow-black/30 lg:sticky lg:top-24 space-y-4">
+        
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+              <span class="text-emerald-400">💬</span> Preview WhatsApp
+            </h2>
+            <p class="text-[11px] sm:text-xs text-slate-300">Format sejajar sedia untuk dihantar</p>
+          </div>
+          <button onclick="toggleSettings()" class="text-xs px-3 py-2 rounded-2xl bg-white/10 hover:bg-white/15 text-slate-200 border border-white/15 transition active:scale-95">
+            ⚙️ Tetapan
+          </button>
+        </div>
+
+        <!-- Panel Tetapan Template (Boleh Buka/Tutup) -->
+        <div id="templateSettings" class="hidden bg-slate-950/65 backdrop-blur-xl border border-white/15 rounded-2xl p-4 space-y-3 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-slate-300 mb-1">Gaya Susunan Perubahan</label>
+              <select id="formatStyle" onchange="onSettingsChange()" class="w-full bg-slate-900/90 border border-white/15 rounded-xl px-3 py-2.5 text-slate-100 focus:outline-none focus:border-amber-400">
+                <option value="inline" selected>Sebaris (18/11: RM542 ➔ RM537)</option>
+                <option value="multiline">Bertingkat Sejajar</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-300 mb-1">Simbol Anak Panah</label>
+              <select id="arrowSymbol" onchange="onSettingsChange()" class="w-full bg-slate-900/90 border border-white/15 rounded-xl px-3 py-2.5 text-slate-100 focus:outline-none focus:border-amber-400">
+                <option value="➔">➔ (Anak Panah Tebal Kemas)</option>
+                <option value="→">→ (Anak Panah Klasik)</option>
+                <option value="▸">▸ (Segitiga Minimalis)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-slate-300 mb-1">Nama Pemudahcara</label>
+              <input type="text" id="dealerName" value="Sheikh" oninput="onSettingsChange()"
+                class="w-full bg-slate-900/90 border border-white/15 rounded-xl px-3 py-2.5 text-slate-100 focus:outline-none focus:border-amber-400">
+            </div>
+            <div>
+              <label class="block text-slate-300 mb-1">Hashtag</label>
+              <input type="text" id="hashtagInput" value="#MyGold" oninput="onSettingsChange()"
+                class="w-full bg-slate-900/90 border border-white/15 rounded-xl px-3 py-2.5 text-slate-100 focus:outline-none focus:border-amber-400">
+            </div>
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1">Pautan Channel Telegram</label>
+            <input type="text" id="telegramLink" value="https://t.me/MehSimpanEmasAwokAwok" oninput="onSettingsChange()"
+              class="w-full bg-slate-900/90 border border-white/15 rounded-xl px-3 py-2.5 text-slate-100 focus:outline-none focus:border-amber-400">
+          </div>
+        </div>
+
+        <!-- Paparan Mesej WhatsApp -->
+        <div class="relative">
+          <textarea id="waPreviewBox" rows="16" readonly
+            class="w-full bg-[#091116]/90 backdrop-blur-md border border-white/15 rounded-2xl p-3.5 sm:p-4 text-[11px] sm:text-xs leading-relaxed text-[#e9edef] font-mono focus:outline-none resize-none shadow-inner"></textarea>
+        </div>
+
+        <!-- Butang Tindakan Utama -->
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <button onclick="copyWhatsAppMessage()"
+            class="flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-white/10 hover:bg-white/15 text-white font-semibold text-sm border border-white/15 transition active:scale-[0.98]">
+            <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/>
+            </svg>
+            <span>Salin Teks</span>
+          </button>
+
+          <button onclick="shareToWhatsApp()"
+            class="flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-400 to-emerald-500 hover:from-emerald-300 hover:to-emerald-400 text-slate-950 font-extrabold text-sm transition shadow-lg shadow-emerald-500/25 active:scale-[0.98]">
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+              <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+            </svg>
+            <span>Share WhatsApp</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Mobile Bottom Floating Glass Action Bar -->
+  <nav class="lg:hidden fixed bottom-3 left-3 right-3 z-40 bg-slate-900/75 backdrop-blur-2xl border border-white/15 rounded-2xl p-2 shadow-2xl shadow-black/50 flex items-center justify-around gap-1.5">
+    <button onclick="scrollToSection('sectionInput')" class="flex-1 py-2.5 px-2 rounded-xl text-xs font-semibold text-slate-200 hover:bg-white/10 transition flex items-center justify-center gap-1.5">
+      <span>📝</span> Rekod
+    </button>
+    <button onclick="scrollToSection('sectionPreview')" class="flex-1 py-2.5 px-2 rounded-xl text-xs font-semibold text-slate-200 hover:bg-white/10 transition flex items-center justify-center gap-1.5">
+      <span>👁️</span> Preview
+    </button>
+    <button onclick="shareToWhatsApp()" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold bg-gradient-to-r from-emerald-400 to-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20 active:scale-95 transition flex items-center justify-center gap-1.5">
+      <span>🚀</span> Share WA
+    </button>
+  </nav>
+
+  <script>
+    // Nama bulan dalam Bahasa Melayu
+    const BULAN_MELAYU = [
+      'JANUARI', 'FEBRUARI', 'MAC', 'APRIL', 'MEI', 'JUN',
+      'JULAI', 'OGOS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DISEMBER'
+    ];
+
+    // Data permulaan mengikut contoh template November 2026 anda
+    const INITIAL_DATA_NOV_2026 = {
+      '2026-11-01': [548],
+      '2026-11-02': [548, 553, 560],
+      '2026-11-03': [561, 556, 563],
+      '2026-11-04': [559, 556, 571],
+      '2026-11-05': [571, 578, 583],
+      '2026-11-06': [579, 573],
+      '2026-11-07': [573],
+      '2026-11-08': [576],
+      '2026-11-09': [576, 581],
+      '2026-11-10': [582, 577, 572],
+      '2026-11-11': [571, 576, 571],
+      '2026-11-12': [562, 556, 548],
+      '2026-11-13': [549, 556],
+      '2026-11-14': [552],
+      '2026-11-15': [553],
+      '2026-11-16': [553, 547, 552],
+      '2026-11-17': [550],
+      '2026-11-18': [542, 537, 543],
+      '2026-11-19': [538, 533, 528],
+      '2026-11-20': [515, 507, 512],
+      '2026-11-21': [508, 503],
+      '2026-11-22': [507],
+      '2026-11-23': [517, 524, 529],
+      '2026-11-24': [527, 522, 517],
+      '2026-11-25': [504, 499, 494],
+      '2026-11-26': [511, 516, 511],
+      '2026-11-27': [512, 520, 525],
+      '2026-11-28': [521],
+      '2026-11-29': [524],
+      '2026-11-30': [524]
+    };
+
+    const STORAGE_KEY = 'pg_gap_records_sheikh_v1';
+    const SETTINGS_STORAGE_KEY = 'pg_gap_settings_sheikh_v1';
+    let priceRecords = {};
+    let modalCallback = null;
+
+    // Inisialisasi aplikasi
+    window.onload = function () {
+      loadSettingsFromStorage();
+      loadFromStorage();
+      // Tetapkan tarikh default kepada 30 Nov 2026 selari dengan data contoh
+      document.getElementById('monthFilter').value = '2026-11';
+      document.getElementById('dateInput').value = '2026-11-30';
+      refreshAllUI();
+    };
+
+    function loadSettingsFromStorage() {
+      try {
+        const savedSettings = localStorage.getItem(SETTINGS_STORAGE_KEY);
+        if (savedSettings) {
+          const parsed = JSON.parse(savedSettings);
+          if (parsed.formatStyle) document.getElementById('formatStyle').value = parsed.formatStyle;
+          if (parsed.arrowSymbol) document.getElementById('arrowSymbol').value = parsed.arrowSymbol;
+          if (parsed.dealerName) document.getElementById('dealerName').value = parsed.dealerName;
+          if (parsed.hashtagInput) document.getElementById('hashtagInput').value = parsed.hashtagInput;
+          if (parsed.telegramLink) document.getElementById('telegramLink').value = parsed.telegramLink;
+        }
+      } catch (e) {
+        console.error('Gagal memuatkan tetapan tempatan', e);
+      }
+    }
+
+    function saveSettingsToStorage() {
+      try {
+        const settings = {
+          formatStyle: document.getElementById('formatStyle').value,
+          arrowSymbol: document.getElementById('arrowSymbol').value,
+          dealerName: document.getElementById('dealerName').value,
+          hashtagInput: document.getElementById('hashtagInput').value,
+          telegramLink: document.getElementById('telegramLink').value
+        };
+        localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
+        pulseLocalSaveBadge();
+      } catch (e) {
+        console.error('Gagal menyimpan tetapan tempatan', e);
+      }
+    }
+
+    function onSettingsChange() {
+      saveSettingsToStorage();
+      generateWhatsAppText();
+    }
+
+    function loadFromStorage() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          priceRecords = JSON.parse(saved);
+        } else {
+          priceRecords = JSON.parse(JSON.stringify(INITIAL_DATA_NOV_2026));
+          saveToStorage();
+        }
+      } catch (e) {
+        priceRecords = JSON.parse(JSON.stringify(INITIAL_DATA_NOV_2026));
+      }
+    }
+
+    function saveToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(priceRecords));
+        pulseLocalSaveBadge();
+      } catch (e) {
+        console.error('Gagal menyimpan ke localStorage', e);
+        showToast('Amaran: Ruang storan pelayar penuh atau disekat.', '⚠️');
+      }
+    }
+
+    function pulseLocalSaveBadge() {
+      const badge = document.getElementById('localSaveBadge');
+      if (!badge) return;
+      badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-300 animate-ping"></span> Disimpan...';
+      setTimeout(() => {
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Local Saved';
+      }, 900);
+    }
+
+    // Eksport semua data local ke fail JSON
+    function exportLocalBackup() {
+      try {
+        const backupPayload = {
+          app: 'Rekod Harga GAP Public Gold',
+          exportedAt: new Date().toISOString(),
+          records: priceRecords,
+          settings: {
+            formatStyle: document.getElementById('formatStyle').value,
+            arrowSymbol: document.getElementById('arrowSymbol').value,
+            dealerName: document.getElementById('dealerName').value,
+            hashtagInput: document.getElementById('hashtagInput').value,
+            telegramLink: document.getElementById('telegramLink').value
+          }
+        };
+        const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const todayStr = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `backup-harga-gap-${todayStr}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Fail backup JSON berjaya dimuat turun!', '💾');
+      } catch (e) {
+        showToast('Gagal memuat turun fail backup.', '⚠️');
+      }
+    }
+
+    function triggerImportBackup() {
+      document.getElementById('backupFileInput').click();
+    }
+
+    function handleImportBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const importedRecords = parsed.records ? parsed.records : parsed;
+          if (typeof importedRecords !== 'object' || Array.isArray(importedRecords)) {
+            throw new Error('Format fail tidak sah');
+          }
+          priceRecords = importedRecords;
+          saveToStorage();
+          if (parsed.settings) {
+            localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(parsed.settings));
+            loadSettingsFromStorage();
+          }
+          refreshAllUI();
+          showToast('Data backup berjaya dipulihkan ke storan local!', '✅');
+        } catch (err) {
+          showToast('Fail backup tidak sah atau rosak.', '⚠️');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    // Dapatkan rekod yang ditapis mengikut bulan semasa (YYYY-MM)
+    function getFilteredMonthKeys() {
+      const selectedMonth = document.getElementById('monthFilter').value;
+      return Object.keys(priceRecords)
+        .filter(dateKey => dateKey.startsWith(selectedMonth) && priceRecords[dateKey].length > 0)
+        .sort((a, b) => a.localeCompare(b));
+    }
+
+    // Tambah harga baharu
+    function handleAddPrice(event) {
+      event.preventDefault();
+      const dateVal = document.getElementById('dateInput').value;
+      const priceVal = parseInt(document.getElementById('priceInput').value, 10);
+
+      if (!dateVal || isNaN(priceVal) || priceVal <= 0) {
+        showToast('Sila masukkan harga yang sah.', '⚠️');
+        return;
+      }
+
+      if (!priceRecords[dateVal]) {
+        priceRecords[dateVal] = [];
+      }
+      priceRecords[dateVal].push(priceVal);
+      saveToStorage();
+
+      // Selaraskan penapis bulan jika pengguna pilih bulan lain
+      document.getElementById('monthFilter').value = dateVal.substring(0, 7);
+      document.getElementById('priceInput').value = '';
+
+      refreshAllUI();
+      showToast(`Harga RM${priceVal} direkodkan untuk ${formatDisplayDate(dateVal)}`, '✅');
+    }
+
+    // Laraskan harga pantas berdasarkan harga terakhir pada tarikh dipilih
+    function quickAdjust(delta) {
+      const dateVal = document.getElementById('dateInput').value;
+      if (!dateVal) return;
+
+      const keys = getFilteredMonthKeys();
+      let basePrice = 524;
+
+      if (priceRecords[dateVal] && priceRecords[dateVal].length > 0) {
+        const arr = priceRecords[dateVal];
+        basePrice = arr[arr.length - 1];
+      } else if (keys.length > 0) {
+        const lastKey = keys[keys.length - 1];
+        const arr = priceRecords[lastKey];
+        basePrice = arr[arr.length - 1];
+      }
+
+      const newPrice = Math.max(1, basePrice + delta);
+      if (!priceRecords[dateVal]) priceRecords[dateVal] = [];
+      priceRecords[dateVal].push(newPrice);
+      saveToStorage();
+
+      document.getElementById('monthFilter').value = dateVal.substring(0, 7);
+      refreshAllUI();
+      showToast(`Kemaskini pantas: RM${newPrice} (${delta > 0 ? '+' + delta : delta})`, '⚡');
+    }
+
+    // Undo harga terakhir pada tarikh dipilih
+    function undoLastOnSelectedDate() {
+      const dateVal = document.getElementById('dateInput').value;
+      if (!dateVal || !priceRecords[dateVal] || priceRecords[dateVal].length === 0) {
+        showToast('Tiada rekod harga untuk dipadam pada tarikh ini.', 'ℹ️');
+        return;
+      }
+
+      const removed = priceRecords[dateVal].pop();
+      if (priceRecords[dateVal].length === 0) {
+        delete priceRecords[dateVal];
+      }
+      saveToStorage();
+      refreshAllUI();
+      showToast(`Harga RM${removed} pada ${formatDisplayDate(dateVal)} telah dipadam.`, '↩️');
+    }
+
+    // Padam harga spesifik melalui senarai log harian
+    function removeSpecificPrice(dateKey, index) {
+      if (!priceRecords[dateKey]) return;
+      const removed = priceRecords[dateKey].splice(index, 1)[0];
+      if (priceRecords[dateKey].length === 0) {
+        delete priceRecords[dateKey];
+      }
+      saveToStorage();
+      refreshAllUI();
+      showToast(`RM${removed} dipadam dari ${formatDisplayDate(dateKey)}`, '🗑️');
+    }
+
+    // Pilih tarikh dari senarai terus ke borang input
+    function selectDateForEdit(dateKey) {
+      document.getElementById('dateInput').value = dateKey;
+      const arr = priceRecords[dateKey];
+      if (arr && arr.length > 0) {
+        document.getElementById('priceInput').value = arr[arr.length - 1];
+      }
+      document.getElementById('priceInput').focus();
+      showToast(`Tarikh ${formatDisplayDate(dateKey)} dipilih untuk kemaskini`, '📅');
+    }
+
+    function onMonthChange() {
+      const selectedMonth = document.getElementById('monthFilter').value;
+      const currentInputDate = document.getElementById('dateInput').value;
+      if (!currentInputDate.startsWith(selectedMonth)) {
+        document.getElementById('dateInput').value = `${selectedMonth}-01`;
+      }
+      refreshAllUI();
+    }
+
+    function refreshAllUI() {
+      renderStats();
+      renderDailyList();
+      generateWhatsAppText();
+    }
+
+    // Papar statistik tertinggi, terendah dan terkini
+    function renderStats() {
+      const keys = getFilteredMonthKeys();
+      let allPrices = [];
+      keys.forEach(k => {
+        allPrices = allPrices.concat(priceRecords[k]);
+      });
+
+      const statLatest = document.getElementById('statLatest');
+      const statDiff = document.getElementById('statDiff');
+      const statHigh = document.getElementById('statHigh');
+      const statLow = document.getElementById('statLow');
+
+      if (allPrices.length === 0) {
+        statLatest.textContent = 'RM0';
+        statDiff.textContent = '--';
+        statDiff.className = 'text-xs font-semibold text-slate-400';
+        statHigh.textContent = 'RM0';
+        statLow.textContent = 'RM0';
+        return;
+      }
+
+      const latest = allPrices[allPrices.length - 1];
+      const prev = allPrices.length > 1 ? allPrices[allPrices.length - 2] : latest;
+      const diff = latest - prev;
+
+      statLatest.textContent = `RM${latest}`;
+      if (diff > 0) {
+        statDiff.textContent = `▲ +RM${diff}`;
+        statDiff.className = 'text-xs font-bold text-emerald-400';
+      } else if (diff < 0) {
+        statDiff.textContent = `▼ -RM${Math.abs(diff)}`;
+        statDiff.className = 'text-xs font-bold text-rose-400';
+      } else {
+        statDiff.textContent = '• Kekal';
+        statDiff.className = 'text-xs font-semibold text-slate-400';
+      }
+
+      statHigh.textContent = `RM${Math.max(...allPrices)}`;
+      statLow.textContent = `RM${Math.min(...allPrices)}`;
+    }
+
+    // Papar senarai log harian
+    function renderDailyList() {
+      const container = document.getElementById('dailyListContainer');
+      const keys = getFilteredMonthKeys().reverse(); // Terkini di atas untuk mudah semak
+      document.getElementById('recordCountBadge').textContent = `${keys.length} Hari Direkod`;
+
+      if (keys.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-10 px-4 border border-dashed border-slate-800 rounded-2xl">
+            <p class="text-sm text-slate-400">Belum ada rekod harga untuk bulan ini.</p>
+            <p class="text-xs text-slate-500 mt-1">Masukkan tarikh & harga di atas untuk mula merekod.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = keys.map((dateKey, idx) => {
+        const prices = priceRecords[dateKey];
+        const isLatestDay = idx === 0;
+        const displayDate = formatDisplayDate(dateKey);
+
+        const badgesHtml = prices.map((p, pIdx) => {
+          let trendColor = 'bg-white/[0.07] text-slate-100 border-white/15';
+          if (pIdx > 0) {
+            if (p > prices[pIdx - 1]) trendColor = 'bg-emerald-500/20 text-emerald-200 border-emerald-400/30';
+            else if (p < prices[pIdx - 1]) trendColor = 'bg-rose-500/20 text-rose-200 border-rose-400/30';
+          }
+          return `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-bold tabular-nums whitespace-nowrap shrink-0 backdrop-blur-md ${trendColor}">
+              RM${p}
+              <button type="button" onclick="removeSpecificPrice('${dateKey}', ${pIdx})" title="Padam harga ini"
+                class="text-slate-300 hover:text-rose-300 focus:outline-none ml-0.5 px-1">
+                ×
+              </button>
+            </span>
+          `;
+        }).join('<span class="text-slate-400 text-xs font-bold shrink-0">➔</span>');
+
+        return `
+          <div class="grid grid-cols-[3.6rem_1fr_auto] items-center gap-2 sm:gap-3 p-2.5 sm:p-3 rounded-2xl border backdrop-blur-md transition ${isLatestDay ? 'bg-amber-400/10 border-amber-400/35 shadow-lg shadow-amber-500/5' : 'bg-white/[0.03] border-white/10 hover:border-white/20'}">
+            <button type="button" onclick="selectDateForEdit('${dateKey}')"
+              class="w-full py-1.5 px-2 rounded-xl text-center text-xs font-extrabold tabular-nums whitespace-nowrap ${isLatestDay ? 'bg-amber-400 text-slate-950 shadow-sm' : 'bg-white/10 text-slate-200 hover:bg-white/15'} transition">
+              ${displayDate}
+            </button>
+            <div class="flex flex-nowrap items-center gap-1.5 min-w-0 overflow-x-auto py-0.5">
+              ${badgesHtml}
+            </div>
+            <button type="button" onclick="selectDateForEdit('${dateKey}')" title="Tambah harga pada tarikh ini"
+              class="shrink-0 whitespace-nowrap text-xs font-semibold text-amber-300 hover:text-amber-200 px-2.5 py-1.5 rounded-xl bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/20 transition">
+              + <span class="hidden sm:inline">Tambah</span>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Jana teks mesej WhatsApp mengikut format template anda
+    function generateWhatsAppText() {
+      const selectedMonth = document.getElementById('monthFilter').value;
+      const [yyyy, mm] = selectedMonth.split('-');
+      const monthTitle = `${BULAN_MELAYU[parseInt(mm, 10) - 1]} ${yyyy}`;
+
+      const style = document.getElementById('formatStyle').value;
+      const arrow = document.getElementById('arrowSymbol').value || '➔';
+      const dealerName = document.getElementById('dealerName').value.trim() || 'Sheikh';
+      const telegramLink = document.getElementById('telegramLink').value.trim() || 'https://t.me/MehSimpanEmasAwokAwok';
+      const hashtag = document.getElementById('hashtagInput').value.trim() || '#MyGold';
+
+      const keys = getFilteredMonthKeys();
+      let formattedLines = [];
+
+      // Kira lebar maksimum label tarikh (contoh "10/11:" = 6 aksara) supaya semua harga & anak panah sejajar
+      const maxDateLabelLen = keys.reduce((max, dateKey) => {
+        const len = `${formatDisplayDate(dateKey)}:`.length;
+        return len > max ? len : max;
+      }, 0);
+
+      keys.forEach((dateKey, idx) => {
+        const prices = priceRecords[dateKey];
+        const displayDate = formatDisplayDate(dateKey);
+        const dateLabel = `${displayDate}:`;
+        const paddedDateLabel = dateLabel.padEnd(maxDateLabelLen + 1, ' ');
+        const isLastRecord = idx === keys.length - 1;
+        const latestMarker = isLastRecord ? ' ◀' : '';
+
+        let blockText = '';
+
+        if (style === 'inline') {
+          const chain = prices.map(p => `RM${p}`).join(` ${arrow} `);
+          blockText = `${paddedDateLabel}${chain}${latestMarker}`;
+        } else {
+          // Susunan bertingkat sejajar mengikut kedudukan RM pertama setiap baris
+          const firstLine = `${paddedDateLabel}RM${prices[0]}${prices.length === 1 ? latestMarker : ''}`;
+          if (prices.length === 1) {
+            blockText = firstLine;
+          } else {
+            const indent = ' '.repeat(maxDateLabelLen + 1);
+            const subLines = prices.slice(1).map((p, sIdx) => {
+              const isLastSub = sIdx === prices.length - 2;
+              return `${indent}${arrow} RM${p}${isLastSub ? latestMarker : ''}`;
+            }).join('\n');
+            blockText = `${firstLine}\n${subLines}`;
+          }
+        }
+
+        formattedLines.push(blockText);
+      });
+
+      // Balut senarai harga dengan blok monospace WhatsApp (```) supaya jarak aksara sekata & lajur sejajar
+      const bodySection = formattedLines.length > 0
+        ? '```\n' + formattedLines.join('\n') + '\n```'
+        : '_Belum ada rekod harga untuk bulan ini._';
+
+      const fullMessage = `Assalammualaikum ✨
+
+*UPDATE !!* 
+
+Trend harga *GAP (Gold Accumulation Program)* Public Gold 1 gram 24K/999.9 
+
+*_Harga Emas GAP tidak termasuk cas premium_* 
+
+Individu yang berminat untuk membuka akaun *GAP*, boleh whatsapp ${dealerName} untuk maklumat lanjut, selaku pemudahcara anda untuk simpanan emas! 😁
+
+_${monthTitle}_ 
+
+${bodySection}
+
+Join Channel Telegram Emas ${dealerName}: 
+👉🏻${telegramLink}
+${hashtag}`;
+
+      document.getElementById('waPreviewBox').value = fullMessage;
+    }
+
+    // Format YYYY-MM-DD kepada D/M (contoh: 2026-11-01 -> 1/11)
+    function formatDisplayDate(isoDate) {
+      const parts = isoDate.split('-');
+      return `${parseInt(parts[2], 10)}/${parseInt(parts[1], 10)}`;
+    }
+
+    // Salin mesej ke clipboard menggunakan kaedah yang disokong penuh
+    function copyWhatsAppMessage() {
+      const textarea = document.getElementById('waPreviewBox');
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('Mesej WhatsApp berjaya disalin!', '📋');
+      } catch (err) {
+        showToast('Gagal menyalin teks. Sila salin secara manual.', '⚠️');
+      }
+      window.getSelection().removeAllRanges();
+    }
+
+    // Terus buka WhatsApp dengan mesej yang dijana
+    function shareToWhatsApp() {
+      const text = encodeURIComponent(document.getElementById('waPreviewBox').value);
+      window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
+    }
+
+    function toggleSettings() {
+      const panel = document.getElementById('templateSettings');
+      panel.classList.toggle('hidden');
+    }
+
+    function scrollToSection(sectionId) {
+      const el = document.getElementById(sectionId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    // Modal pengesahan padam rekod bulan
+    function promptResetMonth() {
+      const selectedMonth = document.getElementById('monthFilter').value;
+      const [yyyy, mm] = selectedMonth.split('-');
+      const monthTitle = `${BULAN_MELAYU[parseInt(mm, 10) - 1]} ${yyyy}`;
+
+      document.getElementById('modalTitle').textContent = `Kosongkan Rekod ${monthTitle}?`;
+      document.getElementById('modalDesc').textContent = `Semua rekod harga untuk bulan ${monthTitle} akan dipadam supaya anda boleh mula merekod bulan baharu dengan bersih.`;
+
+      modalCallback = function () {
+        Object.keys(priceRecords).forEach(k => {
+          if (k.startsWith(selectedMonth)) {
+            delete priceRecords[k];
+          }
+        });
+        saveToStorage();
+        refreshAllUI();
+        closeModal();
+        showToast(`Rekod ${monthTitle} telah dikosongkan.`, '🧹');
+      };
+
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      modalCallback = null;
+    }
+
+    document.getElementById('modalConfirmBtn').addEventListener('click', function () {
+      if (typeof modalCallback === 'function') {
+        modalCallback();
+      }
+    });
+
+    // Notifikasi Toast
+    let toastTimer = null;
+    function showToast(message, icon = '✨') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = message;
+      document.getElementById('toastIcon').textContent = icon;
+
+      toast.classList.remove('translate-x-full', 'opacity-0');
+      toast.classList.add('translate-x-0', 'opacity-100');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('translate-x-0', 'opacity-100');
+        toast.classList.add('translate-x-full', 'opacity-0');
+      }, 2800);
+    }
+  </script>
+</body>
+</html>
