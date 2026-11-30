@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Rekod Harga GAP - Public Gold</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://d3js.org/d3.v7.min.js"></script>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
@@ -308,13 +308,20 @@
         <div class="flex items-center justify-between gap-2 mb-3.5 sm:mb-4">
           <div class="min-w-0">
             <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Log Pergerakan Harian</h2>
-            <p class="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 mt-0.5 truncate">Klik <span class="text-rose-500 font-bold">×</span> pada harga untuk padam</p>
+            <p class="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 mt-0.5 truncate">Klik <span class="text-rose-500 font-bold">×</span> pada harga untuk padam angka</p>
           </div>
-          <button type="button" onclick="downloadMonthlyXLSX()" title="Muat turun data bulanan Excel (.xlsx)"
-            class="flex items-center gap-1.5 text-[11px] sm:text-xs font-bold px-2.5 sm:px-3 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 transition active:scale-95 shrink-0">
-            <span>📊</span>
-            <span>Download XLSX</span>
-          </button>
+          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <span id="recordCountBadge" class="text-[11px] sm:text-xs font-bold px-2.5 sm:px-3 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25">
+              30 Hari
+            </span>
+            <button type="button" onclick="downloadMonthlyXLSX()" title="Muat turun rekod bulanan ke Excel (.xlsx)"
+              class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-bold backdrop-blur-sm transition active:scale-95">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+              </svg>
+              <span>Excel</span>
+            </button>
+          </div>
         </div>
 
         <div id="dailyListContainer" class="smooth-scroll-area space-y-2 max-h-[380px] sm:max-h-[430px] overflow-y-auto pr-0.5">
@@ -465,7 +472,12 @@
       document.getElementById('monthFilter').value = '2026-11';
       setDateInputValue('2026-11-30');
       refreshAllUI();
-      window.addEventListener('resize', () => renderPriceChart());
+
+      let resizeTimer = null;
+      window.addEventListener('resize', function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(renderPriceChart, 120);
+      });
     };
 
     // Kemaskini nama brand di header mengikut Nama Pemudahcara di Tetapan
@@ -885,89 +897,51 @@
         .attr('stroke', dotStroke)
         .attr('stroke-width', isExport ? 2 : 1.5);
 
-      if (isExport) {
-        const lastX = x(latestPoint.label);
-        const lastY = y(latestPoint.price);
-        g.append('text')
-          .attr('x', Math.min(innerW - 4, lastX))
-          .attr('y', Math.max(16, lastY - 14))
-          .attr('text-anchor', 'end')
-          .attr('fill', isDarkTheme ? '#34d399' : '#059669')
-          .style('font-family', 'Inter, sans-serif')
-          .style('font-size', '15px')
-          .style('font-weight', '800')
-          .text(`RM${latestPoint.price}`);
-      }
-
       if (!isExport) {
         const focusLine = g.append('line')
           .attr('y1', 0)
           .attr('y2', innerH)
-          .attr('stroke', '#10b981')
+          .attr('stroke', lineStroke)
           .attr('stroke-width', 1.2)
           .attr('stroke-dasharray', '3,3')
           .style('opacity', 0);
 
-        const focusDot = g.append('circle')
-          .attr('r', 5.2)
+        const focusCircle = g.append('circle')
+          .attr('r', 5.5)
           .attr('fill', '#10b981')
           .attr('stroke', dotStroke)
           .attr('stroke-width', 2)
           .style('opacity', 0);
 
-        const updateReadout = (pt) => {
-          if (!pt) return;
-          const cx = x(pt.label);
-          const cy = y(pt.price);
-          focusLine.attr('x1', cx).attr('x2', cx).style('opacity', 1);
-          focusDot.attr('cx', cx).attr('cy', cy).style('opacity', 1);
-          if (hoverDateEl) {
-            hoverDateEl.textContent = pt.updateCount > 1 ? `${pt.label} (${pt.updateCount}x)` : pt.label;
-          }
-          if (hoverPriceEl) {
-            hoverPriceEl.textContent = `RM${pt.price}`;
-          }
-        };
-
-        const findNearest = (mx) => {
-          let nearest = dataset[0];
-          let minDist = Infinity;
-          dataset.forEach(d => {
-            const dist = Math.abs(x(d.label) - mx);
-            if (dist < minDist) {
-              minDist = dist;
-              nearest = d;
-            }
-          });
-          return nearest;
-        };
+        const stepWidth = dataset.length > 1 ? innerW / (dataset.length - 1) : innerW;
 
         g.append('rect')
           .attr('width', innerW)
           .attr('height', innerH)
           .attr('fill', 'transparent')
           .style('cursor', 'crosshair')
-          .on('mousemove', function (event) {
-            const [mx] = d3.pointer(event);
-            updateReadout(findNearest(mx));
-          })
-          .on('touchstart touchmove', function (event) {
-            if (event.touches && event.touches[0]) {
-              const rectNode = this.getBoundingClientRect();
-              const mx = event.touches[0].clientX - rectNode.left;
-              updateReadout(findNearest(mx));
-            }
+          .on('mousemove touchmove', function (event) {
+            const [mx] = d3.pointer(event, this);
+            const idx = Math.max(0, Math.min(dataset.length - 1, Math.round(mx / stepWidth)));
+            const d = dataset[idx];
+            const px = x(d.label);
+            const py = y(d.price);
+
+            focusLine.attr('x1', px).attr('x2', px).style('opacity', 1);
+            focusCircle.attr('cx', px).attr('cy', py).style('opacity', 1);
+            if (hoverDateEl) hoverDateEl.textContent = d.label;
+            if (hoverPriceEl) hoverPriceEl.textContent = `RM${d.price}`;
           })
           .on('mouseleave touchend', function () {
             focusLine.style('opacity', 0);
-            focusDot.style('opacity', 0);
+            focusCircle.style('opacity', 0);
             if (hoverDateEl) hoverDateEl.textContent = latestPoint.label;
             if (hoverPriceEl) hoverPriceEl.textContent = `RM${latestPoint.price}`;
           });
       }
     }
 
-    // Muat turun graf sebagai gambar PNG bersaiz kertas A4 melintang (A4 Landscape 1123x794 @2x HD)
+    // Muat turun graf sebagai gambar PNG secara segerak (synchronous) - Pantas & Serasi 100% Safari iOS/macOS
     function downloadChartImage() {
       const keys = getFilteredMonthKeys();
       if (keys.length === 0) {
@@ -977,116 +951,222 @@
 
       try {
         const isDarkTheme = document.documentElement.classList.contains('dark');
-        // Nisbah standard kertas A4 Landscape (297mm x 210mm -> 1123px x 794px pada 96 DPI)
         const canvasW = 1123;
         const canvasH = 794;
-        const padX = 44;
+        const scale = 2; // Resolusi HD tajam (2246 x 1588 px)
+
+        const canvas = document.createElement('canvas');
+        canvas.width = canvasW * scale;
+        canvas.height = canvasH * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(scale, scale);
+
+        const padX = 48;
         const headerH = 148;
         const footerH = 56;
-        const exportSvgW = canvasW - padX * 2;
-        const exportSvgH = canvasH - headerH - footerH;
-
-        const offscreenContainer = document.createElement('div');
-        renderPriceChart(offscreenContainer, { width: exportSvgW, height: exportSvgH });
-
-        const svgEl = offscreenContainer.querySelector('svg');
-        if (!svgEl) return;
-
-        const svgData = new XMLSerializer().serializeToString(svgEl);
-        const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
-        const url = URL.createObjectURL(svgBlob);
+        const chartLeft = padX + 64;
+        const chartRight = canvasW - padX - 18;
+        const chartTop = headerH + 30;
+        const chartBottom = canvasH - footerH - 42;
+        const chartW = chartRight - chartLeft;
+        const chartH = chartBottom - chartTop;
 
         const selectedMonth = document.getElementById('monthFilter').value;
         const [yyyy, mm] = selectedMonth.split('-');
         const monthTitle = `${BULAN_MELAYU[parseInt(mm, 10) - 1]} ${yyyy}`;
         const dealerName = document.getElementById('dealerName').value.trim() || 'Sheikh';
+        const fileName = `Graf-Harga-GAP-${selectedMonth}.png`;
+
+        const dataset = keys.map(dateKey => {
+          const prices = priceRecords[dateKey];
+          return {
+            label: formatDisplayDate(dateKey),
+            price: prices[prices.length - 1]
+          };
+        });
 
         const allPrices = [];
         keys.forEach(k => allPrices.push(...priceRecords[k]));
-        const latestPrices = priceRecords[keys[keys.length - 1]];
-        const latestVal = latestPrices[latestPrices.length - 1];
+        const latestVal = dataset[dataset.length - 1].price;
         const highVal = Math.max(...allPrices);
         const lowVal = Math.min(...allPrices);
 
-        const img = new Image();
-        img.onload = function () {
-          const scale = 2; // Resolusi cetak tajam (2246 x 1588 px)
-          const canvas = document.createElement('canvas');
-          canvas.width = canvasW * scale;
-          canvas.height = canvasH * scale;
-          const ctx = canvas.getContext('2d');
-          ctx.scale(scale, scale);
+        // 1. Latar Belakang
+        const bgGrad = ctx.createLinearGradient(0, 0, canvasW, canvasH);
+        if (isDarkTheme) {
+          bgGrad.addColorStop(0, '#020617');
+          bgGrad.addColorStop(1, '#0f172a');
+        } else {
+          bgGrad.addColorStop(0, '#fffbeb');
+          bgGrad.addColorStop(1, '#f1f5f9');
+        }
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, canvasW, canvasH);
 
-          // Latar belakang A4 penuh
-          const bgGrad = ctx.createLinearGradient(0, 0, canvasW, canvasH);
-          if (isDarkTheme) {
-            bgGrad.addColorStop(0, '#020617');
-            bgGrad.addColorStop(1, '#0f172a');
-          } else {
-            bgGrad.addColorStop(0, '#fffbeb');
-            bgGrad.addColorStop(1, '#f1f5f9');
-          }
-          ctx.fillStyle = bgGrad;
-          ctx.fillRect(0, 0, canvasW, canvasH);
+        // Bingkai halus
+        ctx.strokeStyle = isDarkTheme ? 'rgba(255, 255, 255, 0.12)' : 'rgba(15, 23, 42, 0.12)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(18, 18, canvasW - 36, canvasH - 36);
 
-          // Bingkai halus kertas A4
-          ctx.strokeStyle = isDarkTheme ? 'rgba(255, 255, 255, 0.12)' : 'rgba(15, 23, 42, 0.12)';
-          ctx.lineWidth = 2;
-          ctx.strokeRect(18, 18, canvasW - 36, canvasH - 36);
+        // 2. Tajuk & Statistik Header
+        ctx.fillStyle = isDarkTheme ? '#fbbf24' : '#d97706';
+        ctx.font = '800 15px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+        ctx.fillText(`PUBLIC GOLD GAP • EMAS ${dealerName.toUpperCase()}`, padX, 54);
 
-          // Tajuk & Penjenamaan di bahagian atas A4
-          ctx.fillStyle = isDarkTheme ? '#fbbf24' : '#d97706';
-          ctx.font = '800 15px Inter, sans-serif';
-          ctx.fillText(`PUBLIC GOLD GAP • EMAS ${dealerName.toUpperCase()}`, padX, 54);
+        ctx.fillStyle = isDarkTheme ? '#ffffff' : '#0f172a';
+        ctx.font = '800 28px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+        ctx.fillText(`Trend Harga GAP 1 Gram (${monthTitle})`, padX, 90);
 
-          ctx.fillStyle = isDarkTheme ? '#ffffff' : '#0f172a';
-          ctx.font = '800 28px Inter, sans-serif';
-          ctx.fillText(`Trend Harga GAP 1 Gram (${monthTitle})`, padX, 90);
+        ctx.fillStyle = isDarkTheme ? '#94a3b8' : '#475569';
+        ctx.font = '600 15px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+        ctx.fillText(
+          `Harga Terkini: RM${latestVal}    •    Tertinggi: RM${highVal}    •    Terendah: RM${lowVal}    •    Rekod: ${keys.length} Hari`,
+          padX,
+          122
+        );
 
-          // Bar ringkasan statistik A4
-          ctx.fillStyle = isDarkTheme ? '#94a3b8' : '#475569';
-          ctx.font = '600 15px Inter, sans-serif';
-          ctx.fillText(
-            `Harga Terkini: RM${latestVal}    •    Tertinggi: RM${highVal}    •    Terendah: RM${lowVal}    •    Rekod: ${keys.length} Hari`,
-            padX,
-            122
-          );
+        ctx.strokeStyle = isDarkTheme ? 'rgba(255, 255, 255, 0.1)' : 'rgba(15, 23, 42, 0.1)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padX, 138);
+        ctx.lineTo(canvasW - padX, 138);
+        ctx.stroke();
 
-          // Garis pemisah header
-          ctx.strokeStyle = isDarkTheme ? 'rgba(255, 255, 255, 0.1)' : 'rgba(15, 23, 42, 0.1)';
+        // 3. Skala Paksi Y & Grid Melintang
+        const dailyPrices = dataset.map(d => d.price);
+        const minDaily = Math.min(...dailyPrices);
+        const maxDaily = Math.max(...dailyPrices);
+        const padVal = Math.max(3, Math.round((maxDaily - minDaily) * 0.14));
+        const yMin = Math.max(0, minDaily - padVal);
+        const yMax = maxDaily + padVal;
+        const ySpan = Math.max(1, yMax - yMin);
+
+        const gridSteps = 5;
+        ctx.font = '600 13px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+
+        for (let i = 0; i <= gridSteps; i++) {
+          const ratio = i / gridSteps;
+          const val = Math.round(yMin + ratio * ySpan);
+          const py = chartBottom - ratio * chartH;
+
+          ctx.save();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = isDarkTheme ? 'rgba(255, 255, 255, 0.09)' : 'rgba(15, 23, 42, 0.09)';
           ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.moveTo(padX, 138);
-          ctx.lineTo(canvasW - padX, 138);
+          ctx.moveTo(chartLeft, py);
+          ctx.lineTo(chartRight, py);
           ctx.stroke();
+          ctx.restore();
 
-          // Lukis graf mengisi ruang utama A4
-          ctx.drawImage(img, padX, headerH, exportSvgW, exportSvgH);
+          ctx.fillStyle = isDarkTheme ? 'rgba(203, 213, 225, 0.8)' : 'rgba(51, 65, 85, 0.9)';
+          ctx.fillText(`RM${val}`, chartLeft - 12, py);
+        }
 
-          // Nota kaki A4
-          ctx.fillStyle = isDarkTheme ? 'rgba(148, 163, 184, 0.75)' : 'rgba(71, 85, 105, 0.85)';
-          ctx.font = '500 13px Inter, sans-serif';
-          ctx.fillText('Harga 1 gram Emas 999.9 (24K) • Tidak termasuk caj premium', padX, canvasH - 28);
+        // 4. Koordinat Titik & Paksi X
+        const points = dataset.map((d, idx) => {
+          const px = dataset.length === 1
+            ? chartLeft + chartW / 2
+            : chartLeft + (idx / (dataset.length - 1)) * chartW;
+          const py = chartBottom - ((d.price - yMin) / ySpan) * chartH;
+          return { x: px, y: py, label: d.label, price: d.price };
+        });
 
-          URL.revokeObjectURL(url);
+        ctx.strokeStyle = isDarkTheme ? 'rgba(255, 255, 255, 0.12)' : 'rgba(15, 23, 42, 0.12)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(chartLeft, chartBottom);
+        ctx.lineTo(chartRight, chartBottom);
+        ctx.stroke();
 
-          const link = document.createElement('a');
-          link.download = `Graf-Harga-GAP-${selectedMonth}.png`;
-          link.href = canvas.toDataURL('image/png');
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-          showToast('Gambar graf berjaya dimuat turun!', '🖼️');
-        };
-        img.onerror = function () {
-          URL.revokeObjectURL(url);
-          showToast('Gagal menjana gambar graf.', '⚠️');
-        };
-        img.src = url;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = isDarkTheme ? 'rgba(203, 213, 225, 0.8)' : 'rgba(51, 65, 85, 0.9)';
+        const xStep = Math.max(1, Math.ceil(points.length / 15));
+        points.forEach((pt, idx) => {
+          if (idx === 0 || idx === points.length - 1 || idx % xStep === 0) {
+            ctx.fillText(pt.label, pt.x, chartBottom + 12);
+          }
+        });
+
+        // 5. Kawasan Gradien Bawah Garis
+        const lineColor = isDarkTheme ? '#fbbf24' : '#d97706';
+        const areaGrad = ctx.createLinearGradient(0, chartTop, 0, chartBottom);
+        areaGrad.addColorStop(0, isDarkTheme ? 'rgba(251, 191, 36, 0.30)' : 'rgba(217, 119, 6, 0.25)');
+        areaGrad.addColorStop(1, 'rgba(251, 191, 36, 0.0)');
+
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, chartBottom);
+        points.forEach(pt => ctx.lineTo(pt.x, pt.y));
+        ctx.lineTo(points[points.length - 1].x, chartBottom);
+        ctx.closePath();
+        ctx.fillStyle = areaGrad;
+        ctx.fill();
+
+        // 6. Garis Trend Emas
+        ctx.beginPath();
+        points.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        });
+        ctx.strokeStyle = lineColor;
+        ctx.lineWidth = 3.8;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        // 7. Titik Data & Label Harga Terkini
+        points.forEach((pt, idx) => {
+          const isLast = idx === points.length - 1;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, isLast ? 7 : 4.2, 0, Math.PI * 2);
+          ctx.fillStyle = isLast ? '#10b981' : lineColor;
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = isDarkTheme ? '#0b1120' : '#ffffff';
+          ctx.stroke();
+        });
+
+        const lastPt = points[points.length - 1];
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        ctx.fillStyle = isDarkTheme ? '#34d399' : '#059669';
+        ctx.font = '800 16px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+        ctx.fillText(`RM${lastPt.price}`, Math.min(chartRight, lastPt.x + 6), Math.max(chartTop + 20, lastPt.y - 12));
+
+        // 8. Nota Kaki
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = isDarkTheme ? 'rgba(148, 163, 184, 0.75)' : 'rgba(71, 85, 105, 0.85)';
+        ctx.font = '500 13px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+        ctx.fillText('Harga 1 gram Emas 999.9 (24K) • Tidak termasuk caj premium', padX, canvasH - 28);
+
+        // 9. Muat turun Segerak (Synchronous) - Safari tidak akan menyekat kerana tiada kelewatan async
+        const pngDataUrl = canvas.toDataURL('image/png');
+        const link = document.createElement('a');
+        link.href = pngDataUrl;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        showToast('Gambar graf berjaya dimuat turun!', '🖼️');
       } catch (err) {
         console.error('Ralat memuat turun graf:', err);
         showToast('Gagal memuat turun gambar graf.', '⚠️');
       }
+    }
+
+    function fallbackDataUrlDownload(dataUrl, fileName) {
+      const link = document.createElement('a');
+      link.href = dataUrl;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('Gambar graf berjaya dimuat turun!', '🖼️');
     }
 
     function renderStats() {
@@ -1134,7 +1214,7 @@
     function renderDailyList() {
       const container = document.getElementById('dailyListContainer');
       const keys = getFilteredMonthKeys().reverse();
-      const arrow = '➔';
+      document.getElementById('recordCountBadge').textContent = `${keys.length} Hari`;
 
       if (keys.length === 0) {
         container.innerHTML = `
@@ -1166,7 +1246,7 @@
               </button>
             </span>
           `;
-        }).join(`<span class="text-slate-400 dark:text-slate-500 text-xs font-bold shrink-0">${arrow}</span>`);
+        }).join('<span class="text-slate-400 dark:text-slate-500 text-xs font-bold shrink-0">➔</span>');
 
         return `
           <div class="grid grid-cols-[3.1rem_1fr_auto] sm:grid-cols-[3.5rem_1fr_auto] items-center gap-2 sm:gap-2.5 px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-2xl border backdrop-blur-md transition ${isLatestDay ? 'bg-amber-500/15 dark:bg-amber-500/10 border-amber-500/40' : 'bg-white/45 dark:bg-white/[0.04] border-white/65 dark:border-white/10 hover:bg-white/70 dark:hover:bg-white/[0.08]'}">
@@ -1253,6 +1333,57 @@ ${hashtag}`;
       return `${parseInt(parts[2], 10)}/${parseInt(parts[1], 10)}`;
     }
 
+    function downloadMonthlyXLSX() {
+      const keys = getFilteredMonthKeys();
+      if (keys.length === 0) {
+        showToast('Tiada rekod bulan ini untuk dimuat turun.', '⚠️');
+        return;
+      }
+
+      if (typeof XLSX === 'undefined') {
+        showToast('Pustaka Excel sedang dimuatkan. Sila cuba sebentar lagi.', '⚠️');
+        return;
+      }
+
+      try {
+        const selectedMonth = document.getElementById('monthFilter').value;
+        const [yyyy, mm] = selectedMonth.split('-');
+        const monthTitle = `${BULAN_MELAYU[parseInt(mm, 10) - 1]} ${yyyy}`;
+
+        const rows = keys.map((dateKey, index) => {
+          const prices = priceRecords[dateKey];
+          return {
+            'Bil': index + 1,
+            'Tarikh': isoToDmy(dateKey),
+            'Pergerakan Harga (RM)': prices.map(p => `RM${p}`).join(' ➔ '),
+            'Harga Terakhir (RM)': prices[prices.length - 1],
+            'Harga Tertinggi Harian (RM)': Math.max(...prices),
+            'Harga Terendah Harian (RM)': Math.min(...prices),
+            'Bilangan Kemaskini': prices.length
+          };
+        });
+
+        const worksheet = XLSX.utils.json_to_sheet(rows);
+        worksheet['!cols'] = [
+          { wch: 6 },
+          { wch: 14 },
+          { wch: 28 },
+          { wch: 22 },
+          { wch: 26 },
+          { wch: 25 },
+          { wch: 20 }
+        ];
+
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, monthTitle.slice(0, 31));
+        XLSX.writeFile(workbook, `Rekod-Harga-GAP-${selectedMonth}.xlsx`);
+        showToast(`Fail Excel ${monthTitle} berjaya dimuat turun!`, '📊');
+      } catch (err) {
+        console.error('Ralat eksport Excel:', err);
+        showToast('Gagal memuat turun fail Excel.', '⚠️');
+      }
+    }
+
     function copyWhatsAppMessage() {
       const textarea = document.getElementById('whatsappOutput');
       textarea.select();
@@ -1278,68 +1409,6 @@ ${hashtag}`;
     function scrollToSection(id) {
       const el = document.getElementById(id);
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    // Muat turun data bulanan dalam format Excel (.xlsx)
-    function downloadMonthlyXLSX() {
-      const keys = getFilteredMonthKeys();
-      if (keys.length === 0) {
-        showToast('Tiada rekod data untuk bulan ini.', '⚠️');
-        return;
-      }
-
-      if (typeof XLSX === 'undefined') {
-        showToast('Pustaka Excel sedang dimuatkan, sila cuba sebentar lagi.', '⚠️');
-        return;
-      }
-
-      try {
-        const selectedMonth = document.getElementById('monthFilter').value;
-        const [yyyy, mm] = selectedMonth.split('-');
-        const monthTitle = `${BULAN_MELAYU[parseInt(mm, 10) - 1]} ${yyyy}`;
-        const dealerName = document.getElementById('dealerName').value.trim() || 'Sheikh';
-
-        const maxChanges = keys.reduce((max, k) => Math.max(max, priceRecords[k].length), 1);
-        const headers = ['Tarikh'];
-        for (let i = 1; i <= maxChanges; i++) {
-          headers.push(`Harga ${i} (RM)`);
-        }
-        headers.push('Ringkasan Pergerakan', 'Harga Terakhir Hari (RM)');
-
-        const rows = [
-          [`REKOD HARGA GAP PUBLIC GOLD 1 GRAM (999.9) - ${monthTitle}`],
-          [`Pemudahcara: ${dealerName}`],
-          [],
-          headers
-        ];
-
-        keys.forEach(dateKey => {
-          const prices = priceRecords[dateKey];
-          const row = [isoToDmy(dateKey)];
-          for (let i = 0; i < maxChanges; i++) {
-            row.push(prices[i] !== undefined ? prices[i] : '');
-          }
-          row.push(prices.map(p => `RM${p}`).join(' ➔ '));
-          row.push(prices[prices.length - 1]);
-          rows.push(row);
-        });
-
-        const ws = XLSX.utils.aoa_to_sheet(rows);
-        ws['!cols'] = [
-          { wch: 14 },
-          ...Array(maxChanges).fill({ wch: 15 }),
-          { wch: 30 },
-          { wch: 24 }
-        ];
-
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, monthTitle.slice(0, 31));
-        XLSX.writeFile(wb, `Rekod-Harga-GAP-${selectedMonth}.xlsx`);
-        showToast(`Fail Excel ${monthTitle} berjaya dimuat turun!`, '📊');
-      } catch (err) {
-        console.error('Ralat menjana fail XLSX:', err);
-        showToast('Gagal memuat turun fail XLSX.', '⚠️');
-      }
     }
 
     function promptResetMonth() {
