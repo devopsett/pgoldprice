@@ -477,7 +477,11 @@
       initTheme();
       loadSettingsFromStorage();
       syncHeaderBrandName();
-// ... existing code ... -->
+      loadFromStorage();
+      document.getElementById('monthFilter').value = '2026-11';
+      setDateInputValue('2026-11-30');
+      refreshAllUI();
+
       let resizeTimer = null;
       window.addEventListener('resize', function () {
         clearTimeout(resizeTimer);
@@ -584,26 +588,58 @@
         if (appleIcon) appleIcon.href = iconDataUrl;
         if (favicon) favicon.href = iconDataUrl;
 
-        // Jana Web App Manifest dinamik untuk Android / Chrome
+        // Jana Web App Manifest menggunakan Data URI (lebih stabil daripada Blob URL untuk Android Chrome PWA)
+        const pageUrl = new URL('./', window.location.href).href;
         const manifestObj = {
+          id: pageUrl,
           name: 'Rekod Harga GAP - Public Gold',
           short_name: 'Harga GAP',
+          description: 'Aplikasi Rekod Harga Harian Emas GAP Public Gold',
           start_url: window.location.href,
+          scope: pageUrl,
           display: 'standalone',
+          orientation: 'portrait',
           background_color: '#020617',
           theme_color: '#020617',
           icons: [
             {
               src: iconDataUrl,
+              sizes: '192x192',
+              type: 'image/png',
+              purpose: 'any'
+            },
+            {
+              src: iconDataUrl,
               sizes: '512x512',
               type: 'image/png',
-              purpose: 'any maskable'
+              purpose: 'any'
+            },
+            {
+              src: iconDataUrl,
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'maskable'
             }
           ]
         };
-        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
         const manifestEl = document.getElementById('appManifest');
-        if (manifestEl) manifestEl.href = URL.createObjectURL(manifestBlob);
+        if (manifestEl) {
+          manifestEl.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
+        }
+
+        // Daftar Service Worker sebaris (Blob) supaya Android Chrome mengiktirafnya sebagai PWA penuh tanpa lencana Chrome
+        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+          const swCode = `
+            self.addEventListener('install', (e) => self.skipWaiting());
+            self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+            self.addEventListener('fetch', (e) => {
+              e.respondWith(fetch(e.request).catch(() => new Response('', { status: 200 })));
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        }
       } catch (e) {
         console.error('Gagal menjana ikon Home Screen:', e);
       }
@@ -738,11 +774,14 @@
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
-          priceRecords = JSON.parse(saved);
-        } else {
-          priceRecords = JSON.parse(JSON.stringify(INITIAL_DATA_NOV_2026));
-          saveToStorage();
+          const parsed = JSON.parse(saved);
+          if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) {
+            priceRecords = parsed;
+            return;
+          }
         }
+        priceRecords = JSON.parse(JSON.stringify(INITIAL_DATA_NOV_2026));
+        saveToStorage();
       } catch (e) {
         priceRecords = JSON.parse(JSON.stringify(INITIAL_DATA_NOV_2026));
       }
