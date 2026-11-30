@@ -3,7 +3,30 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rekod Harga GAP - Public Gold</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="PGold Price">
+  <meta name="application-name" content="PGold Price">
+  <meta name="theme-color" content="#020617">
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="./icon-192.png">
+  <link id="appFavicon" rel="icon" type="image/png" href="./icon-192.png">
+  <link rel="manifest" href="./manifest.json">
+  <title>PGold Price - Public Gold</title>
+  <script>
+    // Elak glitch dark-to-light theme sebelum halaman dirender
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem('pg_gap_theme_sheikh_v1');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var isDark = savedTheme ? savedTheme === 'dark' : prefersDark;
+        if (isDark) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -31,6 +54,18 @@
     html {
       scroll-behavior: smooth;
     }
+    /* Lapisan gradien latar belakang untuk crossfade tema 60fps yang ringan pada GPU */
+    .bg-layer-light,
+    .bg-layer-dark {
+      transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity;
+    }
+    html.dark .bg-layer-dark {
+      opacity: 1;
+    }
+    html:not(.dark) .bg-layer-dark {
+      opacity: 0;
+    }
     /* Latar belakang kaca lutsinar dengan pantulan cahaya lembut */
     .glass-surface {
       backdrop-filter: blur(20px) saturate(160%);
@@ -39,7 +74,7 @@
     .glass-card {
       backdrop-filter: blur(18px) saturate(150%);
       -webkit-backdrop-filter: blur(18px) saturate(150%);
-      transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+      transition: background-color 0.28s ease, border-color 0.28s ease;
     }
     .smooth-scroll-area {
       scroll-behavior: smooth;
@@ -60,7 +95,13 @@
     }
   </style>
 </head>
-<body class="relative min-h-screen font-sans antialiased overflow-x-hidden transition-colors duration-300 bg-gradient-to-br from-amber-50/90 via-slate-100 to-amber-100/70 text-slate-900 dark:from-slate-950 dark:via-[#0b1120] dark:to-slate-900 dark:text-slate-100 selection:bg-amber-500 selection:text-slate-950">
+<body class="relative min-h-screen font-sans antialiased overflow-x-hidden bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 selection:bg-amber-500 selection:text-slate-950">
+
+  <!-- Lapisan Latar Belakang Bertindih (Crossfade Smooth antara Light & Dark) -->
+  <div class="fixed inset-0 -z-20 pointer-events-none">
+    <div class="bg-layer-light absolute inset-0 bg-gradient-to-br from-amber-50/90 via-slate-100 to-amber-100/70"></div>
+    <div class="bg-layer-dark absolute inset-0 bg-gradient-to-br from-slate-950 via-[#0b1120] to-slate-900"></div>
+  </div>
 
   <!-- Ambient Glass Orbs (Pencahayaan Latar Belakang untuk Kesan Lutsinar) -->
   <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
@@ -99,28 +140,16 @@
       <!-- Baris Atas Mobile: Logo, Tajuk & Butang Tema/Reset -->
       <div class="flex items-center justify-between gap-2.5">
         <div class="flex items-center gap-2.5 min-w-0">
-          <!-- Logo SVG Emas 999.9 -->
+          <!-- Logo Sistem dari GitHub Pages (./icon-192.png) -->
           <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-amber-300 via-amber-500 to-amber-600 p-0.5 shadow-lg shadow-amber-500/25 shrink-0">
-            <div class="w-full h-full rounded-[14px] bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center relative overflow-hidden">
-              <svg class="w-5 h-5 sm:w-6 sm:h-6 text-amber-400" viewBox="0 0 32 32" fill="none">
-                <path d="M8 21L11 11H21L24 21H8Z" fill="url(#goldBarGrad)" stroke="#FDE68A" stroke-width="1.2" stroke-linejoin="round"/>
-                <path d="M11 11L13 8H19L21 11" stroke="#FCD34D" stroke-width="1.2" stroke-linejoin="round"/>
-                <path d="M25 6L25.7 8.3L28 9L25.7 9.7L25 12L24.3 9.7L22 9L24.3 8.3L25 6Z" fill="#FEF08A"/>
-                <defs>
-                  <linearGradient id="goldBarGrad" x1="8" y1="11" x2="24" y2="21" gradientUnits="userSpaceOnUse">
-                    <stop stop-color="#FDE68A"/>
-                    <stop offset="0.5" stop-color="#F59E0B"/>
-                    <stop offset="1" stop-color="#B45309"/>
-                  </linearGradient>
-                </defs>
-              </svg>
-              <span class="text-[7px] sm:text-[8px] font-black tracking-tighter text-amber-300 leading-none -mt-0.5">999.9</span>
+            <div class="w-full h-full rounded-[14px] bg-white dark:bg-slate-950 flex items-center justify-center overflow-hidden">
+              <img src="./icon-192.png" alt="Logo PGold Price" class="w-full h-full object-cover">
             </div>
           </div>
 
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
-              <h1 class="text-sm sm:text-xl font-extrabold text-slate-900 dark:text-white tracking-tight truncate">Rekod Harga GAP</h1>
+              <h1 class="text-sm sm:text-xl font-extrabold text-slate-900 dark:text-white tracking-tight truncate">PGold Price</h1>
               <span class="px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 shrink-0">
                 Public Gold
               </span>
@@ -465,6 +494,7 @@
 
     // Inisialisasi aplikasi
     window.onload = function () {
+      initServiceWorker();
       initTheme();
       loadSettingsFromStorage();
       syncHeaderBrandName();
@@ -479,6 +509,13 @@
         resizeTimer = setTimeout(renderPriceChart, 120);
       });
     };
+
+    // Daftar Service Worker fizikal (sw.js) untuk pemasangan PWA penuh di Android & iOS
+    function initServiceWorker() {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    }
 
     // Kemaskini nama brand di header mengikut Nama Pemudahcara di Tetapan
     function syncHeaderBrandName() {
@@ -569,14 +606,41 @@
     }
 
     function toggleTheme() {
-      const isCurrentlyDark = document.documentElement.classList.contains('dark');
+      const htmlEl = document.documentElement;
+      const isCurrentlyDark = htmlEl.classList.contains('dark');
       const nextIsDark = !isCurrentlyDark;
+
       applyTheme(nextIsDark);
+      updateChartThemeSmooth(nextIsDark);
+
       try {
         localStorage.setItem(THEME_KEY, nextIsDark ? 'dark' : 'light');
       } catch (e) {}
-      renderPriceChart();
       showToast(nextIsDark ? 'Tema Dark Glass diaktifkan' : 'Tema Light Glass diaktifkan', nextIsDark ? '🌙' : '☀️');
+    }
+
+    // Kemaskini warna elemen graf D3 secara terus supaya bertukar lembut tanpa berkelip
+    function updateChartThemeSmooth(isDarkTheme) {
+      const container = document.getElementById('priceChartContainer');
+      if (!container) return;
+      const svg = container.querySelector('svg');
+      if (!svg) return;
+
+      const axisColor = isDarkTheme ? 'rgba(203, 213, 225, 0.78)' : 'rgba(51, 65, 85, 0.9)';
+      const gridColor = isDarkTheme ? 'rgba(255, 255, 255, 0.09)' : 'rgba(15, 23, 42, 0.09)';
+      const lineStroke = isDarkTheme ? '#fbbf24' : '#d97706';
+      const dotStroke = isDarkTheme ? '#0b1120' : '#ffffff';
+
+      svg.querySelectorAll('text').forEach(el => el.setAttribute('fill', axisColor));
+      svg.querySelectorAll('.tick line, .domain').forEach(el => el.setAttribute('stroke', gridColor));
+      svg.querySelectorAll('path[fill="none"]').forEach(el => el.setAttribute('stroke', lineStroke));
+      svg.querySelectorAll('linearGradient stop').forEach(el => el.setAttribute('stop-color', lineStroke));
+      svg.querySelectorAll('circle').forEach(el => {
+        el.setAttribute('stroke', dotStroke);
+        if (el.getAttribute('fill') !== '#10b981') {
+          el.setAttribute('fill', lineStroke);
+        }
+      });
     }
 
     function loadSettingsFromStorage() {
@@ -609,11 +673,14 @@
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
-          priceRecords = JSON.parse(saved);
-        } else {
-          priceRecords = JSON.parse(JSON.stringify(INITIAL_DATA_NOV_2026));
-          saveToStorage();
+          const parsed = JSON.parse(saved);
+          if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) {
+            priceRecords = parsed;
+            return;
+          }
         }
+        priceRecords = JSON.parse(JSON.stringify(INITIAL_DATA_NOV_2026));
+        saveToStorage();
       } catch (e) {
         priceRecords = JSON.parse(JSON.stringify(INITIAL_DATA_NOV_2026));
       }
