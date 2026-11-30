@@ -737,32 +737,34 @@
         const dateLabel = `${displayDate}:`;
         const paddedDateLabel = dateLabel.padEnd(maxDateLabelLen + 1, ' ');
         const isLastRecord = idx === keys.length - 1;
-        const latestMarker = isLastRecord ? ' ◀' : '';
 
         let blockText = '';
 
         if (style === 'inline') {
           const chain = prices.map(p => `RM${p}`).join(` ${arrow} `);
-          blockText = `${paddedDateLabel}${chain}${latestMarker}`;
+          blockText = `${paddedDateLabel}${chain}`;
         } else {
-          const firstLine = `${paddedDateLabel}RM${prices[0]}${prices.length === 1 ? latestMarker : ''}`;
+          const firstLine = `${paddedDateLabel}RM${prices[0]}`;
           if (prices.length === 1) {
             blockText = firstLine;
           } else {
             const indent = ' '.repeat(maxDateLabelLen + 1);
-            const subLines = prices.slice(1).map((p, sIdx) => {
-              const isLastSub = sIdx === prices.length - 2;
-              return `${indent}${arrow} RM${p}${isLastSub ? latestMarker : ''}`;
+            const subLines = prices.slice(1).map((p) => {
+              return `${indent}${arrow} RM${p}`;
             }).join('\n');
             blockText = `${firstLine}\n${subLines}`;
           }
+        }
+
+        if (isLastRecord) {
+          blockText = blockText.split('\n').map(line => `*${line.trim()}*`).join('\n');
         }
 
         formattedLines.push(blockText);
       });
 
       const bodySection = formattedLines.length > 0
-        ? '```\n' + formattedLines.join('\n') + '\n```'
+        ? formattedLines.join('\n')
         : '_Belum ada rekod harga untuk bulan ini._';
 
       const fullMessage = `Assalammualaikum ✨
