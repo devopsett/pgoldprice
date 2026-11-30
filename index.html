@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rekod Harga GAP - Emas Sheikh</title>
+  <title>Rekod Harga GAP - Public Gold</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script>
@@ -25,67 +25,128 @@
       }
     }
   </script>
+  <style>
+    /* Latar belakang kaca lutsinar dengan pantulan cahaya lembut */
+    .glass-surface {
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+    }
+    .glass-card {
+      backdrop-filter: blur(18px) saturate(150%);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    /* Custom scrollbar halus */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(245, 158, 11, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
 </head>
-<body class="relative bg-[#060913] text-slate-100 font-sans min-h-screen antialiased selection:bg-amber-400 selection:text-slate-950 overflow-x-hidden pb-24 lg:pb-10">
+<body class="relative min-h-screen font-sans antialiased overflow-x-hidden transition-colors duration-300 bg-gradient-to-br from-amber-50/90 via-slate-100 to-amber-100/70 text-slate-900 dark:from-slate-950 dark:via-[#0b1120] dark:to-slate-900 dark:text-slate-100 selection:bg-amber-500 selection:text-slate-950">
 
-  <!-- Ambient Glassmorphic Background Orbs -->
+  <!-- Ambient Glass Orbs (Pencahayaan Latar Belakang untuk Kesan Lutsinar) -->
   <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
-    <div class="absolute -top-24 -left-24 w-80 h-80 sm:w-[28rem] sm:h-[28rem] rounded-full bg-amber-500/20 blur-[110px]"></div>
-    <div class="absolute top-1/3 -right-24 w-72 h-72 sm:w-[26rem] sm:h-[26rem] rounded-full bg-emerald-500/15 blur-[110px]"></div>
-    <div class="absolute -bottom-24 left-1/4 w-80 h-80 sm:w-[30rem] sm:h-[30rem] rounded-full bg-indigo-500/15 blur-[120px]"></div>
+    <div class="absolute -top-28 -left-24 w-80 h-80 sm:w-[28rem] sm:h-[28rem] rounded-full bg-amber-400/30 dark:bg-amber-500/15 blur-3xl"></div>
+    <div class="absolute top-1/3 -right-24 w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-sky-400/25 dark:bg-emerald-500/10 blur-3xl"></div>
+    <div class="absolute -bottom-24 left-1/4 w-80 h-80 sm:w-[26rem] sm:h-[26rem] rounded-full bg-amber-300/30 dark:bg-indigo-500/15 blur-3xl"></div>
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed top-4 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-sm z-50 transform transition-all duration-300 -translate-y-full sm:translate-y-0 sm:translate-x-full opacity-0 pointer-events-none">
-    <div id="toastContent" class="flex items-center gap-3 px-4 py-3.5 rounded-2xl shadow-2xl border bg-slate-900/80 backdrop-blur-xl border-amber-400/30 text-slate-100 text-sm font-medium">
-      <span id="toastIcon" class="text-lg shrink-0">✨</span>
-      <span id="toastMessage" class="leading-snug">Mesej berjaya disalin!</span>
+  <div id="toast" class="fixed top-5 right-5 z-50 transform transition-all duration-300 translate-x-full opacity-0 pointer-events-none">
+    <div id="toastContent" class="glass-surface flex items-center gap-3 px-4 py-3 rounded-2xl shadow-2xl border bg-white/75 dark:bg-slate-900/75 border-amber-500/40 text-slate-900 dark:text-slate-100 text-sm font-medium">
+      <span id="toastIcon" class="text-lg">✨</span>
+      <span id="toastMessage">Mesej berjaya disalin!</span>
     </div>
   </div>
 
-  <!-- Confirmation Modal (Pengganti confirm()) -->
-  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-md p-4">
-    <div class="bg-slate-900/85 backdrop-blur-2xl border border-white/15 rounded-3xl max-w-sm w-full p-6 shadow-2xl">
-      <h3 class="text-lg font-bold text-white mb-2" id="modalTitle">Sahkan Tindakan</h3>
-      <p class="text-sm text-slate-300 mb-6 leading-relaxed" id="modalDesc">Adakah anda pasti mahu memadam rekod ini?</p>
+  <!-- Confirmation Modal -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-md p-4">
+    <div class="glass-surface bg-white/80 dark:bg-slate-900/80 border border-white/60 dark:border-white/15 rounded-3xl max-w-sm w-full p-6 shadow-2xl">
+      <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2" id="modalTitle">Sahkan Tindakan</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-300 mb-6" id="modalDesc">Adakah anda pasti mahu memadam rekod ini?</p>
       <div class="flex justify-end gap-3">
-        <button onclick="closeModal()" class="px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/15 text-slate-200 text-sm font-medium transition">
+        <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-900/10 hover:bg-slate-900/15 dark:bg-white/10 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 text-sm font-medium transition">
           Batal
         </button>
-        <button id="modalConfirmBtn" class="px-5 py-3 rounded-2xl bg-rose-500 hover:bg-rose-400 text-white text-sm font-semibold transition shadow-lg shadow-rose-500/25">
+        <button id="modalConfirmBtn" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold transition shadow-lg shadow-rose-600/25">
           Ya, Padam
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Header Bar (Glassmorphic) -->
-  <header class="sticky top-0 z-30 bg-slate-950/55 backdrop-blur-2xl border-b border-white/10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-2xl bg-gradient-to-br from-amber-300 via-amber-500 to-amber-600 flex items-center justify-center text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-amber-500/25 ring-1 ring-white/30">
-          999.9
+  <!-- Header Bar (Glassmorphic Sticky) -->
+  <header class="sticky top-0 z-30 glass-surface bg-white/55 dark:bg-slate-950/55 border-b border-white/60 dark:border-white/10 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- Logo SVG Emas 999.9 -->
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-300 via-amber-500 to-amber-600 p-0.5 shadow-lg shadow-amber-500/25 shrink-0">
+          <div class="w-full h-full rounded-[14px] bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center relative overflow-hidden">
+            <svg class="w-6 h-6 text-amber-400" viewBox="0 0 32 32" fill="none">
+              <path d="M8 21L11 11H21L24 21H8Z" fill="url(#goldBarGrad)" stroke="#FDE68A" stroke-width="1.2" stroke-linejoin="round"/>
+              <path d="M11 11L13 8H19L21 11" stroke="#FCD34D" stroke-width="1.2" stroke-linejoin="round"/>
+              <path d="M25 6L25.7 8.3L28 9L25.7 9.7L25 12L24.3 9.7L22 9L24.3 8.3L25 6Z" fill="#FEF08A"/>
+              <defs>
+                <linearGradient id="goldBarGrad" x1="8" y1="11" x2="24" y2="21" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#FDE68A"/>
+                  <stop offset="0.5" stop-color="#F59E0B"/>
+                  <stop offset="1" stop-color="#B45309"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <span class="text-[8px] font-black tracking-tighter text-amber-300 leading-none -mt-0.5">999.9</span>
+          </div>
         </div>
-        <div class="min-w-0">
+
+        <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-xl font-bold text-white tracking-tight truncate">Rekod Harga GAP</h1>
-            <span id="localSaveBadge" class="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-emerald-400/15 text-emerald-300 border border-emerald-400/30 shrink-0">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Local Saved
+            <h1 class="text-base sm:text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">Sistem Rekod Harga GAP</h1>
+            <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 backdrop-blur-sm">
+              Public Gold
             </span>
           </div>
-          <p class="text-[11px] sm:text-xs text-slate-400 truncate">Emas Sheikh • Simpanan Data Tempatan</p>
+          <div class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+            <span>Emas Ahmad</span>
+            <span>•</span>
+            <span id="storageIndicator" class="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              Local Saved
+            </span>
+          </div>
         </div>
       </div>
 
-      <!-- Penapis Bulan & Statistik Ringkas -->
-      <div class="flex items-center gap-2 shrink-0">
-        <div class="flex items-center bg-white/[0.06] backdrop-blur-md border border-white/15 rounded-2xl px-2.5 sm:px-3 py-2">
-          <span class="hidden sm:inline text-xs text-slate-300 mr-2">Bulan:</span>
+      <!-- Penapis Bulan, Tukar Tema Dark/Light & Reset -->
+      <div class="flex items-center gap-2">
+        <div class="flex items-center bg-white/60 dark:bg-white/10 border border-white/70 dark:border-white/15 backdrop-blur-md rounded-2xl px-3 py-1.5 shadow-sm">
+          <span class="text-xs text-slate-600 dark:text-slate-300 mr-1.5">Bulan:</span>
           <input type="month" id="monthFilter" value="2026-11" onchange="onMonthChange()"
-            class="bg-transparent text-xs sm:text-sm font-semibold text-amber-300 focus:outline-none cursor-pointer">
+            class="bg-transparent text-xs sm:text-sm font-bold text-amber-600 dark:text-amber-400 focus:outline-none cursor-pointer">
         </div>
+
+        <!-- Butang Tukar Tema Dark / Light -->
+        <button onclick="toggleTheme()" id="themeToggleBtn" title="Tukar Tema Gelap / Cerah"
+          class="p-2.5 rounded-2xl bg-white/60 hover:bg-white/85 dark:bg-white/10 dark:hover:bg-white/15 border border-white/70 dark:border-white/15 text-amber-600 dark:text-amber-300 backdrop-blur-md transition shadow-sm">
+          <!-- Ikon Matahari (Paparan Dark Mode) -->
+          <svg id="iconSun" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+          <!-- Ikon Bulan (Paparan Light Mode) -->
+          <svg id="iconMoon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+          </svg>
+        </button>
+
         <button onclick="promptResetMonth()" title="Kosongkan rekod bulan ini"
-          class="p-2.5 rounded-2xl bg-white/[0.06] hover:bg-rose-500/20 border border-white/15 hover:border-rose-400/40 text-slate-300 hover:text-rose-300 transition">
+          class="p-2.5 rounded-2xl bg-white/60 hover:bg-rose-500/15 dark:bg-white/10 dark:hover:bg-rose-500/20 border border-white/70 dark:border-white/15 hover:border-rose-500/40 text-slate-600 dark:text-slate-300 hover:text-rose-500 backdrop-blur-md transition shadow-sm">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
           </svg>
@@ -95,110 +156,94 @@
   </header>
 
   <!-- Main Content Grid -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-6 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-24 lg:pb-10 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
 
     <!-- Left Column: Input Harga & Senarai Harian (7 cols) -->
     <div id="sectionInput" class="lg:col-span-7 space-y-5 sm:space-y-6">
 
-      <!-- Kad Statistik Cepat (Glass Cards) -->
-      <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
-        <div class="bg-white/[0.06] backdrop-blur-xl border border-white/15 rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 shadow-xl shadow-black/20">
-          <span class="text-[11px] sm:text-xs text-slate-300 block">Harga Terkini</span>
-          <div class="flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-1.5 mt-1">
-            <span id="statLatest" class="text-lg sm:text-2xl font-extrabold text-amber-300">RM524</span>
-            <span id="statDiff" class="text-[11px] sm:text-xs font-semibold text-slate-400">--</span>
+      <!-- Kad Statistik Cepat (Glassmorphic) -->
+      <div class="grid grid-cols-3 gap-3 sm:gap-4">
+        <div class="glass-card bg-white/55 dark:bg-white/[0.06] border border-white/70 dark:border-white/15 rounded-3xl p-3.5 sm:p-4 shadow-lg shadow-slate-900/5 dark:shadow-black/25">
+          <span class="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 block font-medium">Harga Terkini</span>
+          <div class="flex flex-wrap items-baseline gap-1.5 mt-1">
+            <span id="statLatest" class="text-lg sm:text-2xl font-extrabold text-amber-600 dark:text-amber-400">RM524</span>
+            <span id="statDiff" class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">--</span>
           </div>
         </div>
-        <div class="bg-white/[0.06] backdrop-blur-xl border border-white/15 rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 shadow-xl shadow-black/20">
-          <span class="text-[11px] sm:text-xs text-slate-300 block">Tertinggi</span>
-          <span id="statHigh" class="text-lg sm:text-2xl font-extrabold text-emerald-300 mt-1 block">RM583</span>
+        <div class="glass-card bg-white/55 dark:bg-white/[0.06] border border-white/70 dark:border-white/15 rounded-3xl p-3.5 sm:p-4 shadow-lg shadow-slate-900/5 dark:shadow-black/25">
+          <span class="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 block font-medium">Tertinggi Bulan</span>
+          <span id="statHigh" class="text-lg sm:text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1 block">RM583</span>
         </div>
-        <div class="bg-white/[0.06] backdrop-blur-xl border border-white/15 rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 shadow-xl shadow-black/20">
-          <span class="text-[11px] sm:text-xs text-slate-300 block">Terendah</span>
-          <span id="statLow" class="text-lg sm:text-2xl font-extrabold text-sky-300 mt-1 block">RM494</span>
+        <div class="glass-card bg-white/55 dark:bg-white/[0.06] border border-white/70 dark:border-white/15 rounded-3xl p-3.5 sm:p-4 shadow-lg shadow-slate-900/5 dark:shadow-black/25">
+          <span class="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 block font-medium">Terendah Bulan</span>
+          <span id="statLow" class="text-lg sm:text-2xl font-extrabold text-sky-600 dark:text-sky-400 mt-1 block">RM494</span>
         </div>
       </div>
 
-      <!-- Kad Tambah / Kemaskini Harga -->
-      <div class="bg-white/[0.06] backdrop-blur-xl border border-white/15 rounded-3xl p-4 sm:p-6 shadow-2xl shadow-black/30">
+      <!-- Kad Tambah / Kemaskini Harga (Glassmorphic) -->
+      <div class="glass-card bg-white/60 dark:bg-white/[0.06] border border-white/75 dark:border-white/15 rounded-3xl p-5 sm:p-6 shadow-xl shadow-slate-900/5 dark:shadow-black/30">
         <div class="flex items-center justify-between mb-4">
-          <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_10px_#fbbf24]"></span>
+          <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shadow-sm shadow-amber-500/50"></span>
             Rekod Perubahan Harga
           </h2>
-          <span id="todayBadge" class="text-[11px] text-amber-200/90 bg-amber-500/15 border border-amber-400/25 px-2.5 py-1 rounded-full">
-            Input Pantas
+          <span id="todayBadge" class="text-xs font-medium text-slate-600 dark:text-slate-300 bg-white/60 dark:bg-white/10 border border-white/60 dark:border-white/10 px-2.5 py-1 rounded-xl">
+            Auto-Simpan Lokal
           </span>
         </div>
 
         <form onsubmit="handleAddPrice(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
           <div class="sm:col-span-5">
-            <label class="block text-xs font-medium text-slate-300 mb-1.5">Tarikh</label>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Tarikh</label>
             <input type="date" id="dateInput" required
-              class="w-full bg-slate-950/60 backdrop-blur-md border border-white/15 rounded-2xl px-3.5 py-3.5 text-sm text-white focus:outline-none focus:border-amber-400 transition">
+              class="w-full bg-white/65 dark:bg-slate-950/45 border border-white/80 dark:border-white/15 rounded-2xl px-3.5 py-3 text-sm text-slate-900 dark:text-white backdrop-blur-md focus:outline-none focus:border-amber-500 transition">
           </div>
           <div class="sm:col-span-4">
-            <label class="block text-xs font-medium text-slate-300 mb-1.5">Harga 1g GAP (RM)</label>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Harga 1g GAP (RM)</label>
             <div class="relative">
-              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-bold">RM</span>
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400 text-sm font-bold">RM</span>
               <input type="number" id="priceInput" placeholder="524" min="1" step="1" required inputmode="numeric"
-                class="w-full bg-slate-950/60 backdrop-blur-md border border-white/15 rounded-2xl pl-11 pr-3.5 py-3.5 text-base font-bold text-amber-300 focus:outline-none focus:border-amber-400 transition">
+                class="w-full bg-white/65 dark:bg-slate-950/45 border border-white/80 dark:border-white/15 rounded-2xl pl-11 pr-3.5 py-3 text-sm font-extrabold text-amber-600 dark:text-amber-400 backdrop-blur-md focus:outline-none focus:border-amber-500 transition">
             </div>
           </div>
           <div class="sm:col-span-3 flex items-end">
             <button type="submit"
-              class="w-full bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-extrabold py-3.5 px-4 rounded-2xl transition shadow-lg shadow-amber-500/25 text-sm flex items-center justify-center gap-1.5 active:scale-[0.98]">
+              class="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold py-3 px-4 rounded-2xl transition shadow-lg shadow-amber-500/25 text-sm flex items-center justify-center gap-1.5 active:scale-[0.98]">
               <span>+ Rekod</span>
             </button>
           </div>
         </form>
 
         <!-- Butang Pantas Simulasi -->
-        <div class="mt-4 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span class="text-slate-300">Tindakan pantas:</span>
+        <div class="mt-4 pt-4 border-t border-slate-900/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="text-slate-600 dark:text-slate-300 font-medium">Tindakan pantas:</span>
           <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="quickAdjust(-5)" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-400/25 font-semibold transition active:scale-95">
+            <button type="button" onclick="quickAdjust(-5)" class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 border border-rose-500/25 font-semibold backdrop-blur-sm transition">
               -RM5
             </button>
-            <button type="button" onclick="quickAdjust(5)" class="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-400/25 font-semibold transition active:scale-95">
+            <button type="button" onclick="quickAdjust(5)" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 font-semibold backdrop-blur-sm transition">
               +RM5
             </button>
-            <button type="button" onclick="undoLastOnSelectedDate()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 border border-white/15 font-medium transition active:scale-95">
+            <button type="button" onclick="undoLastOnSelectedDate()" class="px-3 py-1.5 rounded-xl bg-white/60 hover:bg-white/85 dark:bg-white/10 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 border border-white/70 dark:border-white/15 font-medium backdrop-blur-sm transition">
               ↩ Undo Terakhir
             </button>
           </div>
         </div>
-
-        <!-- Pengurusan Data Local (Backup & Restore) -->
-        <div class="mt-3 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span class="text-slate-400 flex items-center gap-1.5">
-            <span>💾</span> Data disimpan kekal dalam peranti ini
-          </span>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="exportLocalBackup()" class="px-2.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/15 text-slate-200 border border-white/15 font-medium transition active:scale-95">
-              ⬇️ Backup
-            </button>
-            <button type="button" onclick="triggerImportBackup()" class="px-2.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/15 text-slate-200 border border-white/15 font-medium transition active:scale-95">
-              ⬆️ Restore
-            </button>
-            <input type="file" id="backupFileInput" accept=".json" class="hidden" onchange="handleImportBackup(event)">
-          </div>
-        </div>
       </div>
 
-      <!-- Senarai Rekod Harian (Boleh Klik / Padam) -->
-      <div class="bg-white/[0.06] backdrop-blur-xl border border-white/15 rounded-3xl p-4 sm:p-6 shadow-2xl shadow-black/30">
+      <!-- Senarai Rekod Harian (Glassmorphic Satu Baris Sejajar) -->
+      <div class="glass-card bg-white/60 dark:bg-white/[0.06] border border-white/75 dark:border-white/15 rounded-3xl p-5 sm:p-6 shadow-xl shadow-slate-900/5 dark:shadow-black/30">
         <div class="flex items-center justify-between mb-4">
           <div>
-            <h2 class="text-sm sm:text-base font-bold text-white">Log Pergerakan Harian</h2>
-            <p class="text-[11px] sm:text-xs text-slate-300 mt-0.5">Tap <span class="text-rose-300 font-bold">×</span> pada harga untuk padam angka tertentu.</p>
+            <h2 class="text-base font-bold text-slate-900 dark:text-white">Log Pergerakan Harian</h2>
+            <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">Susunan satu baris sejajar • Klik <span class="text-rose-500 font-bold">×</span> untuk padam angka</p>
           </div>
-          <span id="recordCountBadge" class="text-[11px] sm:text-xs font-semibold px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/25 text-amber-300 shrink-0">
+          <span id="recordCountBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25">
             30 Hari
           </span>
         </div>
 
-        <div id="dailyListContainer" class="space-y-2.5 max-h-[380px] sm:max-h-[420px] overflow-y-auto pr-1">
+        <div id="dailyListContainer" class="space-y-2 max-h-[430px] overflow-y-auto pr-1">
           <!-- Item akan dijana oleh JavaScript -->
         </div>
       </div>
@@ -207,34 +252,34 @@
 
     <!-- Right Column: Penjana & Preview Mesej WhatsApp (5 cols) -->
     <div id="sectionPreview" class="lg:col-span-5">
-      <div class="bg-white/[0.07] backdrop-blur-2xl border border-white/15 rounded-3xl p-4 sm:p-6 shadow-2xl shadow-black/30 lg:sticky lg:top-24 space-y-4">
+      <div class="glass-card bg-white/60 dark:bg-white/[0.06] border border-white/75 dark:border-white/15 rounded-3xl p-5 sm:p-6 shadow-xl shadow-slate-900/5 dark:shadow-black/30 lg:sticky lg:top-24 space-y-4">
         
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center justify-between">
           <div>
-            <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
-              <span class="text-emerald-400">💬</span> Preview WhatsApp
+            <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <span class="text-emerald-500">💬</span> Preview Mesej WhatsApp
             </h2>
-            <p class="text-[11px] sm:text-xs text-slate-300">Format sejajar sedia untuk dihantar</p>
+            <p class="text-xs text-slate-600 dark:text-slate-300">Sedia dikongsi ke Group / Channel</p>
           </div>
-          <button onclick="toggleSettings()" class="text-xs px-3 py-2 rounded-2xl bg-white/10 hover:bg-white/15 text-slate-200 border border-white/15 transition active:scale-95">
+          <button onclick="toggleSettings()" class="text-xs font-semibold px-3 py-1.5 rounded-2xl bg-white/70 hover:bg-white dark:bg-white/10 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 border border-white/70 dark:border-white/15 backdrop-blur-md transition">
             ⚙️ Tetapan
           </button>
         </div>
 
-        <!-- Panel Tetapan Template (Boleh Buka/Tutup) -->
-        <div id="templateSettings" class="hidden bg-slate-950/65 backdrop-blur-xl border border-white/15 rounded-2xl p-4 space-y-3 text-xs">
+        <!-- Panel Tetapan Template & Backup Lokal -->
+        <div id="templateSettings" class="hidden glass-surface bg-white/75 dark:bg-slate-950/60 border border-white/75 dark:border-white/15 rounded-2xl p-4 space-y-3 text-xs">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
-              <label class="block text-slate-300 mb-1">Gaya Susunan Perubahan</label>
-              <select id="formatStyle" onchange="onSettingsChange()" class="w-full bg-slate-900/90 border border-white/15 rounded-xl px-3 py-2.5 text-slate-100 focus:outline-none focus:border-amber-400">
+              <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Gaya Susunan</label>
+              <select id="formatStyle" onchange="onSettingChange()" class="w-full bg-white/80 dark:bg-slate-900/80 border border-slate-300/80 dark:border-white/15 rounded-xl px-3 py-2 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-amber-500">
                 <option value="inline" selected>Sebaris (18/11: RM542 ➔ RM537)</option>
                 <option value="multiline">Bertingkat Sejajar</option>
               </select>
             </div>
             <div>
-              <label class="block text-slate-300 mb-1">Simbol Anak Panah</label>
-              <select id="arrowSymbol" onchange="onSettingsChange()" class="w-full bg-slate-900/90 border border-white/15 rounded-xl px-3 py-2.5 text-slate-100 focus:outline-none focus:border-amber-400">
-                <option value="➔">➔ (Anak Panah Tebal Kemas)</option>
+              <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Simbol Anak Panah</label>
+              <select id="arrowSymbol" onchange="onSettingChange()" class="w-full bg-white/80 dark:bg-slate-900/80 border border-slate-300/80 dark:border-white/15 rounded-xl px-3 py-2 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-amber-500">
+                <option value="➔">➔ (Anak Panah Tebal)</option>
                 <option value="→">→ (Anak Panah Klasik)</option>
                 <option value="▸">▸ (Segitiga Minimalis)</option>
               </select>
@@ -242,41 +287,55 @@
           </div>
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label class="block text-slate-300 mb-1">Nama Pemudahcara</label>
-              <input type="text" id="dealerName" value="Sheikh" oninput="onSettingsChange()"
-                class="w-full bg-slate-900/90 border border-white/15 rounded-xl px-3 py-2.5 text-slate-100 focus:outline-none focus:border-amber-400">
+              <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Nama Pemudahcara</label>
+              <input type="text" id="dealerName" value="Sheikh" oninput="onSettingChange()"
+                class="w-full bg-white/80 dark:bg-slate-900/80 border border-slate-300/80 dark:border-white/15 rounded-xl px-3 py-2 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-amber-500">
             </div>
             <div>
-              <label class="block text-slate-300 mb-1">Hashtag</label>
-              <input type="text" id="hashtagInput" value="#MyGold" oninput="onSettingsChange()"
-                class="w-full bg-slate-900/90 border border-white/15 rounded-xl px-3 py-2.5 text-slate-100 focus:outline-none focus:border-amber-400">
+              <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Hashtag</label>
+              <input type="text" id="hashtagInput" value="#MyGold" oninput="onSettingChange()"
+                class="w-full bg-white/80 dark:bg-slate-900/80 border border-slate-300/80 dark:border-white/15 rounded-xl px-3 py-2 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-amber-500">
             </div>
           </div>
           <div>
-            <label class="block text-slate-300 mb-1">Pautan Channel Telegram</label>
-            <input type="text" id="telegramLink" value="https://t.me/MehSimpanEmasAwokAwok" oninput="onSettingsChange()"
-              class="w-full bg-slate-900/90 border border-white/15 rounded-xl px-3 py-2.5 text-slate-100 focus:outline-none focus:border-amber-400">
+            <label class="block text-slate-600 dark:text-slate-300 font-medium mb-1">Pautan Channel Telegram</label>
+            <input type="text" id="telegramLink" value="https://t.me/MehSimpanEmasAwokAwok" oninput="onSettingChange()"
+              class="w-full bg-white/80 dark:bg-slate-900/80 border border-slate-300/80 dark:border-white/15 rounded-xl px-3 py-2 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-amber-500">
+          </div>
+
+          <!-- Backup & Restore Data Lokal -->
+          <div class="pt-2.5 border-t border-slate-900/10 dark:border-white/10 flex items-center justify-between gap-2">
+            <span class="text-slate-500 dark:text-slate-400">Simpanan Lokal:</span>
+            <div class="flex gap-2">
+              <button type="button" onclick="exportBackupJSON()" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-semibold transition">
+                ⬇ Backup JSON
+              </button>
+              <label class="px-2.5 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-700 dark:text-sky-300 border border-sky-500/30 font-semibold cursor-pointer transition">
+                ⬆ Restore
+                <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+              </label>
+            </div>
           </div>
         </div>
 
-        <!-- Paparan Mesej WhatsApp -->
+        <!-- Paparan Mesej WhatsApp (Glassmorphic Chat Box) -->
         <div class="relative">
-          <textarea id="waPreviewBox" rows="16" readonly
-            class="w-full bg-[#091116]/90 backdrop-blur-md border border-white/15 rounded-2xl p-3.5 sm:p-4 text-[11px] sm:text-xs leading-relaxed text-[#e9edef] font-mono focus:outline-none resize-none shadow-inner"></textarea>
+          <textarea id="waPreviewBox" rows="18" readonly
+            class="w-full bg-white/75 dark:bg-[#0b141a]/75 backdrop-blur-md border border-white/80 dark:border-white/15 rounded-2xl p-4 text-xs sm:text-[13px] leading-relaxed text-slate-900 dark:text-[#e9edef] font-mono focus:outline-none resize-none shadow-inner"></textarea>
         </div>
 
         <!-- Butang Tindakan Utama -->
         <div class="grid grid-cols-2 gap-3 pt-1">
           <button onclick="copyWhatsAppMessage()"
-            class="flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-white/10 hover:bg-white/15 text-white font-semibold text-sm border border-white/15 transition active:scale-[0.98]">
-            <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            class="flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-white/75 hover:bg-white dark:bg-white/10 dark:hover:bg-white/15 text-slate-900 dark:text-white font-bold text-sm border border-white/80 dark:border-white/15 backdrop-blur-md transition active:scale-[0.98] shadow-sm">
+            <svg class="w-4 h-4 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/>
             </svg>
-            <span>Salin Teks</span>
+            <span>Salin Mesej</span>
           </button>
 
           <button onclick="shareToWhatsApp()"
-            class="flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-400 to-emerald-500 hover:from-emerald-300 hover:to-emerald-400 text-slate-950 font-extrabold text-sm transition shadow-lg shadow-emerald-500/25 active:scale-[0.98]">
+            class="flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-extrabold text-sm transition shadow-lg shadow-emerald-500/25 active:scale-[0.98]">
             <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
               <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
             </svg>
@@ -289,17 +348,19 @@
 
   </main>
 
-  <!-- Mobile Bottom Floating Glass Action Bar -->
-  <nav class="lg:hidden fixed bottom-3 left-3 right-3 z-40 bg-slate-900/75 backdrop-blur-2xl border border-white/15 rounded-2xl p-2 shadow-2xl shadow-black/50 flex items-center justify-around gap-1.5">
-    <button onclick="scrollToSection('sectionInput')" class="flex-1 py-2.5 px-2 rounded-xl text-xs font-semibold text-slate-200 hover:bg-white/10 transition flex items-center justify-center gap-1.5">
-      <span>📝</span> Rekod
-    </button>
-    <button onclick="scrollToSection('sectionPreview')" class="flex-1 py-2.5 px-2 rounded-xl text-xs font-semibold text-slate-200 hover:bg-white/10 transition flex items-center justify-center gap-1.5">
-      <span>👁️</span> Preview
-    </button>
-    <button onclick="shareToWhatsApp()" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold bg-gradient-to-r from-emerald-400 to-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20 active:scale-95 transition flex items-center justify-center gap-1.5">
-      <span>🚀</span> Share WA
-    </button>
+  <!-- Floating Glass Navigation Bar (Khusus Mobile) -->
+  <nav class="fixed bottom-4 inset-x-4 z-40 lg:hidden flex justify-center pointer-events-none">
+    <div class="glass-surface pointer-events-auto flex items-center gap-1.5 p-1.5 rounded-2xl bg-white/75 dark:bg-slate-900/75 border border-white/80 dark:border-white/15 shadow-2xl">
+      <button onclick="scrollToSection('sectionInput')" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-white/60 dark:hover:bg-white/10 transition">
+        📝 Rekod
+      </button>
+      <button onclick="scrollToSection('sectionPreview')" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-white/60 dark:hover:bg-white/10 transition">
+        💬 Preview
+      </button>
+      <button onclick="shareToWhatsApp()" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/25 transition">
+        Share WA
+      </button>
+    </div>
   </nav>
 
   <script>
@@ -344,54 +405,81 @@
     };
 
     const STORAGE_KEY = 'pg_gap_records_sheikh_v1';
-    const SETTINGS_STORAGE_KEY = 'pg_gap_settings_sheikh_v1';
+    const SETTINGS_KEY = 'pg_gap_settings_sheikh_v1';
+    const THEME_KEY = 'pg_gap_theme_sheikh_v1';
+
     let priceRecords = {};
     let modalCallback = null;
 
     // Inisialisasi aplikasi
     window.onload = function () {
+      initTheme();
       loadSettingsFromStorage();
       loadFromStorage();
-      // Tetapkan tarikh default kepada 30 Nov 2026 selari dengan data contoh
       document.getElementById('monthFilter').value = '2026-11';
       document.getElementById('dateInput').value = '2026-11-30';
       refreshAllUI();
     };
 
-    function loadSettingsFromStorage() {
-      try {
-        const savedSettings = localStorage.getItem(SETTINGS_STORAGE_KEY);
-        if (savedSettings) {
-          const parsed = JSON.parse(savedSettings);
-          if (parsed.formatStyle) document.getElementById('formatStyle').value = parsed.formatStyle;
-          if (parsed.arrowSymbol) document.getElementById('arrowSymbol').value = parsed.arrowSymbol;
-          if (parsed.dealerName) document.getElementById('dealerName').value = parsed.dealerName;
-          if (parsed.hashtagInput) document.getElementById('hashtagInput').value = parsed.hashtagInput;
-          if (parsed.telegramLink) document.getElementById('telegramLink').value = parsed.telegramLink;
-        }
-      } catch (e) {
-        console.error('Gagal memuatkan tetapan tempatan', e);
+    // Pengurusan Tema Dark / Light Glassmorphic
+    function initTheme() {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = savedTheme ? savedTheme === 'dark' : prefersDark;
+      applyTheme(isDark);
+    }
+
+    function applyTheme(isDark) {
+      const htmlEl = document.documentElement;
+      const iconSun = document.getElementById('iconSun');
+      const iconMoon = document.getElementById('iconMoon');
+
+      if (isDark) {
+        htmlEl.classList.add('dark');
+        iconSun.classList.remove('hidden');
+        iconMoon.classList.add('hidden');
+      } else {
+        htmlEl.classList.remove('dark');
+        iconSun.classList.add('hidden');
+        iconMoon.classList.remove('hidden');
       }
     }
 
-    function saveSettingsToStorage() {
+    function toggleTheme() {
+      const isCurrentlyDark = document.documentElement.classList.contains('dark');
+      const nextIsDark = !isCurrentlyDark;
+      applyTheme(nextIsDark);
+      try {
+        localStorage.setItem(THEME_KEY, nextIsDark ? 'dark' : 'light');
+      } catch (e) {}
+      showToast(nextIsDark ? 'Tema Dark Glass diaktifkan' : 'Tema Light Glass diaktifkan', nextIsDark ? '🌙' : '☀️');
+    }
+
+    function loadSettingsFromStorage() {
+      try {
+        const savedSettings = localStorage.getItem(SETTINGS_KEY);
+        if (savedSettings) {
+          const s = JSON.parse(savedSettings);
+          if (s.formatStyle) document.getElementById('formatStyle').value = s.formatStyle;
+          if (s.arrowSymbol) document.getElementById('arrowSymbol').value = s.arrowSymbol;
+          if (s.dealerName) document.getElementById('dealerName').value = s.dealerName;
+          if (s.hashtagInput) document.getElementById('hashtagInput').value = s.hashtagInput;
+          if (s.telegramLink) document.getElementById('telegramLink').value = s.telegramLink;
+        }
+      } catch (e) {}
+    }
+
+    function onSettingChange() {
       try {
         const settings = {
           formatStyle: document.getElementById('formatStyle').value,
           arrowSymbol: document.getElementById('arrowSymbol').value,
           dealerName: document.getElementById('dealerName').value,
           hashtagInput: document.getElementById('hashtagInput').value,
-          telegramLink: document.getElementById('telegramLink').value
+          telegramLink: document.getElementById('telegramLink').value,
         };
-        localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
-        pulseLocalSaveBadge();
-      } catch (e) {
-        console.error('Gagal menyimpan tetapan tempatan', e);
-      }
-    }
-
-    function onSettingsChange() {
-      saveSettingsToStorage();
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      } catch (e) {}
       generateWhatsAppText();
     }
 
@@ -412,85 +500,11 @@
     function saveToStorage() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(priceRecords));
-        pulseLocalSaveBadge();
       } catch (e) {
         console.error('Gagal menyimpan ke localStorage', e);
-        showToast('Amaran: Ruang storan pelayar penuh atau disekat.', '⚠️');
       }
     }
 
-    function pulseLocalSaveBadge() {
-      const badge = document.getElementById('localSaveBadge');
-      if (!badge) return;
-      badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-300 animate-ping"></span> Disimpan...';
-      setTimeout(() => {
-        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Local Saved';
-      }, 900);
-    }
-
-    // Eksport semua data local ke fail JSON
-    function exportLocalBackup() {
-      try {
-        const backupPayload = {
-          app: 'Rekod Harga GAP Public Gold',
-          exportedAt: new Date().toISOString(),
-          records: priceRecords,
-          settings: {
-            formatStyle: document.getElementById('formatStyle').value,
-            arrowSymbol: document.getElementById('arrowSymbol').value,
-            dealerName: document.getElementById('dealerName').value,
-            hashtagInput: document.getElementById('hashtagInput').value,
-            telegramLink: document.getElementById('telegramLink').value
-          }
-        };
-        const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        const todayStr = new Date().toISOString().slice(0, 10);
-        a.href = url;
-        a.download = `backup-harga-gap-${todayStr}.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast('Fail backup JSON berjaya dimuat turun!', '💾');
-      } catch (e) {
-        showToast('Gagal memuat turun fail backup.', '⚠️');
-      }
-    }
-
-    function triggerImportBackup() {
-      document.getElementById('backupFileInput').click();
-    }
-
-    function handleImportBackup(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          const importedRecords = parsed.records ? parsed.records : parsed;
-          if (typeof importedRecords !== 'object' || Array.isArray(importedRecords)) {
-            throw new Error('Format fail tidak sah');
-          }
-          priceRecords = importedRecords;
-          saveToStorage();
-          if (parsed.settings) {
-            localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(parsed.settings));
-            loadSettingsFromStorage();
-          }
-          refreshAllUI();
-          showToast('Data backup berjaya dipulihkan ke storan local!', '✅');
-        } catch (err) {
-          showToast('Fail backup tidak sah atau rosak.', '⚠️');
-        }
-        event.target.value = '';
-      };
-      reader.readAsText(file);
-    }
-
-    // Dapatkan rekod yang ditapis mengikut bulan semasa (YYYY-MM)
     function getFilteredMonthKeys() {
       const selectedMonth = document.getElementById('monthFilter').value;
       return Object.keys(priceRecords)
@@ -498,7 +512,6 @@
         .sort((a, b) => a.localeCompare(b));
     }
 
-    // Tambah harga baharu
     function handleAddPrice(event) {
       event.preventDefault();
       const dateVal = document.getElementById('dateInput').value;
@@ -515,15 +528,13 @@
       priceRecords[dateVal].push(priceVal);
       saveToStorage();
 
-      // Selaraskan penapis bulan jika pengguna pilih bulan lain
       document.getElementById('monthFilter').value = dateVal.substring(0, 7);
       document.getElementById('priceInput').value = '';
 
       refreshAllUI();
-      showToast(`Harga RM${priceVal} direkodkan untuk ${formatDisplayDate(dateVal)}`, '✅');
+      showToast(`Harga RM${priceVal} direkodkan (${formatDisplayDate(dateVal)})`, '✅');
     }
 
-    // Laraskan harga pantas berdasarkan harga terakhir pada tarikh dipilih
     function quickAdjust(delta) {
       const dateVal = document.getElementById('dateInput').value;
       if (!dateVal) return;
@@ -550,11 +561,10 @@
       showToast(`Kemaskini pantas: RM${newPrice} (${delta > 0 ? '+' + delta : delta})`, '⚡');
     }
 
-    // Undo harga terakhir pada tarikh dipilih
     function undoLastOnSelectedDate() {
       const dateVal = document.getElementById('dateInput').value;
       if (!dateVal || !priceRecords[dateVal] || priceRecords[dateVal].length === 0) {
-        showToast('Tiada rekod harga untuk dipadam pada tarikh ini.', 'ℹ️');
+        showToast('Tiada rekod untuk dipadam pada tarikh ini.', 'ℹ️');
         return;
       }
 
@@ -564,10 +574,9 @@
       }
       saveToStorage();
       refreshAllUI();
-      showToast(`Harga RM${removed} pada ${formatDisplayDate(dateVal)} telah dipadam.`, '↩️');
+      showToast(`RM${removed} (${formatDisplayDate(dateVal)}) dipadam.`, '↩️');
     }
 
-    // Padam harga spesifik melalui senarai log harian
     function removeSpecificPrice(dateKey, index) {
       if (!priceRecords[dateKey]) return;
       const removed = priceRecords[dateKey].splice(index, 1)[0];
@@ -579,7 +588,6 @@
       showToast(`RM${removed} dipadam dari ${formatDisplayDate(dateKey)}`, '🗑️');
     }
 
-    // Pilih tarikh dari senarai terus ke borang input
     function selectDateForEdit(dateKey) {
       document.getElementById('dateInput').value = dateKey;
       const arr = priceRecords[dateKey];
@@ -587,7 +595,7 @@
         document.getElementById('priceInput').value = arr[arr.length - 1];
       }
       document.getElementById('priceInput').focus();
-      showToast(`Tarikh ${formatDisplayDate(dateKey)} dipilih untuk kemaskini`, '📅');
+      showToast(`Tarikh ${formatDisplayDate(dateKey)} dipilih`, '📅');
     }
 
     function onMonthChange() {
@@ -605,7 +613,6 @@
       generateWhatsAppText();
     }
 
-    // Papar statistik tertinggi, terendah dan terkini
     function renderStats() {
       const keys = getFilteredMonthKeys();
       let allPrices = [];
@@ -621,7 +628,7 @@
       if (allPrices.length === 0) {
         statLatest.textContent = 'RM0';
         statDiff.textContent = '--';
-        statDiff.className = 'text-xs font-semibold text-slate-400';
+        statDiff.className = 'text-xs font-semibold text-slate-500 dark:text-slate-400';
         statHigh.textContent = 'RM0';
         statLow.textContent = 'RM0';
         return;
@@ -634,30 +641,30 @@
       statLatest.textContent = `RM${latest}`;
       if (diff > 0) {
         statDiff.textContent = `▲ +RM${diff}`;
-        statDiff.className = 'text-xs font-bold text-emerald-400';
+        statDiff.className = 'text-xs font-bold text-emerald-600 dark:text-emerald-400';
       } else if (diff < 0) {
         statDiff.textContent = `▼ -RM${Math.abs(diff)}`;
-        statDiff.className = 'text-xs font-bold text-rose-400';
+        statDiff.className = 'text-xs font-bold text-rose-600 dark:text-rose-400';
       } else {
         statDiff.textContent = '• Kekal';
-        statDiff.className = 'text-xs font-semibold text-slate-400';
+        statDiff.className = 'text-xs font-semibold text-slate-500 dark:text-slate-400';
       }
 
       statHigh.textContent = `RM${Math.max(...allPrices)}`;
       statLow.textContent = `RM${Math.min(...allPrices)}`;
     }
 
-    // Papar senarai log harian
+    // Susunan Log Pergerakan Harian: Satu baris sejajar & glassmorphic
     function renderDailyList() {
       const container = document.getElementById('dailyListContainer');
-      const keys = getFilteredMonthKeys().reverse(); // Terkini di atas untuk mudah semak
-      document.getElementById('recordCountBadge').textContent = `${keys.length} Hari Direkod`;
+      const keys = getFilteredMonthKeys().reverse();
+      document.getElementById('recordCountBadge').textContent = `${keys.length} Hari`;
 
       if (keys.length === 0) {
         container.innerHTML = `
-          <div class="text-center py-10 px-4 border border-dashed border-slate-800 rounded-2xl">
-            <p class="text-sm text-slate-400">Belum ada rekod harga untuk bulan ini.</p>
-            <p class="text-xs text-slate-500 mt-1">Masukkan tarikh & harga di atas untuk mula merekod.</p>
+          <div class="text-center py-10 px-4 border border-dashed border-slate-400/40 dark:border-white/15 rounded-2xl">
+            <p class="text-sm text-slate-600 dark:text-slate-300">Belum ada rekod harga untuk bulan ini.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Masukkan tarikh & harga di atas untuk mula merekod.</p>
           </div>
         `;
         return;
@@ -669,41 +676,42 @@
         const displayDate = formatDisplayDate(dateKey);
 
         const badgesHtml = prices.map((p, pIdx) => {
-          let trendColor = 'bg-white/[0.07] text-slate-100 border-white/15';
+          let trendColor = 'bg-white/65 dark:bg-white/10 text-slate-800 dark:text-slate-200 border-white/80 dark:border-white/15';
           if (pIdx > 0) {
-            if (p > prices[pIdx - 1]) trendColor = 'bg-emerald-500/20 text-emerald-200 border-emerald-400/30';
-            else if (p < prices[pIdx - 1]) trendColor = 'bg-rose-500/20 text-rose-200 border-rose-400/30';
+            if (p > prices[pIdx - 1]) trendColor = 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30';
+            else if (p < prices[pIdx - 1]) trendColor = 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30';
           }
           return `
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-bold tabular-nums whitespace-nowrap shrink-0 backdrop-blur-md ${trendColor}">
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border text-xs font-bold tabular-nums whitespace-nowrap shrink-0 backdrop-blur-sm ${trendColor}">
               RM${p}
               <button type="button" onclick="removeSpecificPrice('${dateKey}', ${pIdx})" title="Padam harga ini"
-                class="text-slate-300 hover:text-rose-300 focus:outline-none ml-0.5 px-1">
+                class="text-slate-400 hover:text-rose-500 focus:outline-none ml-0.5 leading-none">
                 ×
               </button>
             </span>
           `;
-        }).join('<span class="text-slate-400 text-xs font-bold shrink-0">➔</span>');
+        }).join('<span class="text-slate-400 dark:text-slate-500 text-xs font-bold shrink-0">➔</span>');
 
         return `
-          <div class="grid grid-cols-[3.6rem_1fr_auto] items-center gap-2 sm:gap-3 p-2.5 sm:p-3 rounded-2xl border backdrop-blur-md transition ${isLatestDay ? 'bg-amber-400/10 border-amber-400/35 shadow-lg shadow-amber-500/5' : 'bg-white/[0.03] border-white/10 hover:border-white/20'}">
+          <div class="grid grid-cols-[3.5rem_1fr_auto] items-center gap-2.5 px-3 py-2.5 rounded-2xl border backdrop-blur-md transition ${isLatestDay ? 'bg-amber-500/15 dark:bg-amber-500/10 border-amber-500/40' : 'bg-white/45 dark:bg-white/[0.04] border-white/65 dark:border-white/10 hover:bg-white/70 dark:hover:bg-white/[0.08]'}">
             <button type="button" onclick="selectDateForEdit('${dateKey}')"
-              class="w-full py-1.5 px-2 rounded-xl text-center text-xs font-extrabold tabular-nums whitespace-nowrap ${isLatestDay ? 'bg-amber-400 text-slate-950 shadow-sm' : 'bg-white/10 text-slate-200 hover:bg-white/15'} transition">
+              class="w-full py-1 rounded-xl text-xs font-extrabold tabular-nums text-center shrink-0 ${isLatestDay ? 'bg-amber-500 text-slate-950 shadow-sm shadow-amber-500/30' : 'bg-white/75 dark:bg-white/10 text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-white/15'} transition">
               ${displayDate}
             </button>
-            <div class="flex flex-nowrap items-center gap-1.5 min-w-0 overflow-x-auto py-0.5">
+
+            <div class="flex items-center gap-1.5 overflow-x-auto flex-nowrap py-0.5">
               ${badgesHtml}
             </div>
-            <button type="button" onclick="selectDateForEdit('${dateKey}')" title="Tambah harga pada tarikh ini"
-              class="shrink-0 whitespace-nowrap text-xs font-semibold text-amber-300 hover:text-amber-200 px-2.5 py-1.5 rounded-xl bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/20 transition">
-              + <span class="hidden sm:inline">Tambah</span>
+
+            <button type="button" onclick="selectDateForEdit('${dateKey}')"
+              class="text-xs font-bold text-amber-600 dark:text-amber-400 hover:text-amber-500 px-2.5 py-1 rounded-xl hover:bg-amber-500/15 whitespace-nowrap shrink-0 transition">
+              + Tambah
             </button>
           </div>
         `;
       }).join('');
     }
 
-    // Jana teks mesej WhatsApp mengikut format template anda
     function generateWhatsAppText() {
       const selectedMonth = document.getElementById('monthFilter').value;
       const [yyyy, mm] = selectedMonth.split('-');
@@ -718,7 +726,6 @@
       const keys = getFilteredMonthKeys();
       let formattedLines = [];
 
-      // Kira lebar maksimum label tarikh (contoh "10/11:" = 6 aksara) supaya semua harga & anak panah sejajar
       const maxDateLabelLen = keys.reduce((max, dateKey) => {
         const len = `${formatDisplayDate(dateKey)}:`.length;
         return len > max ? len : max;
@@ -738,7 +745,6 @@
           const chain = prices.map(p => `RM${p}`).join(` ${arrow} `);
           blockText = `${paddedDateLabel}${chain}${latestMarker}`;
         } else {
-          // Susunan bertingkat sejajar mengikut kedudukan RM pertama setiap baris
           const firstLine = `${paddedDateLabel}RM${prices[0]}${prices.length === 1 ? latestMarker : ''}`;
           if (prices.length === 1) {
             blockText = firstLine;
@@ -755,7 +761,6 @@
         formattedLines.push(blockText);
       });
 
-      // Balut senarai harga dengan blok monospace WhatsApp (```) supaya jarak aksara sekata & lajur sejajar
       const bodySection = formattedLines.length > 0
         ? '```\n' + formattedLines.join('\n') + '\n```'
         : '_Belum ada rekod harga untuk bulan ini._';
@@ -781,13 +786,11 @@ ${hashtag}`;
       document.getElementById('waPreviewBox').value = fullMessage;
     }
 
-    // Format YYYY-MM-DD kepada D/M (contoh: 2026-11-01 -> 1/11)
     function formatDisplayDate(isoDate) {
       const parts = isoDate.split('-');
       return `${parseInt(parts[2], 10)}/${parseInt(parts[1], 10)}`;
     }
 
-    // Salin mesej ke clipboard menggunakan kaedah yang disokong penuh
     function copyWhatsAppMessage() {
       const textarea = document.getElementById('waPreviewBox');
       textarea.select();
@@ -796,37 +799,77 @@ ${hashtag}`;
         document.execCommand('copy');
         showToast('Mesej WhatsApp berjaya disalin!', '📋');
       } catch (err) {
-        showToast('Gagal menyalin teks. Sila salin secara manual.', '⚠️');
+        showToast('Gagal menyalin teks. Sila salin manual.', '⚠️');
       }
       window.getSelection().removeAllRanges();
     }
 
-    // Terus buka WhatsApp dengan mesej yang dijana
     function shareToWhatsApp() {
       const text = encodeURIComponent(document.getElementById('waPreviewBox').value);
       window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
     }
 
     function toggleSettings() {
-      const panel = document.getElementById('templateSettings');
-      panel.classList.toggle('hidden');
+      document.getElementById('templateSettings').classList.toggle('hidden');
     }
 
-    function scrollToSection(sectionId) {
-      const el = document.getElementById(sectionId);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // Export Backup JSON
+    function exportBackupJSON() {
+      try {
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          records: priceRecords
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `backup-harga-gap-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Fail backup JSON berjaya dimuat turun!', '💾');
+      } catch (e) {
+        showToast('Gagal memuat turun backup.', '⚠️');
       }
     }
 
-    // Modal pengesahan padam rekod bulan
+    // Import Restore JSON
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const importedRecords = parsed.records || parsed;
+          if (typeof importedRecords === 'object' && importedRecords !== null) {
+            priceRecords = importedRecords;
+            saveToStorage();
+            refreshAllUI();
+            showToast('Rekod berjaya dipulihkan dari fail!', '✅');
+          } else {
+            showToast('Format fail tidak sah.', '⚠️');
+          }
+        } catch (err) {
+          showToast('Ralat membaca fail JSON.', '⚠️');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
     function promptResetMonth() {
       const selectedMonth = document.getElementById('monthFilter').value;
       const [yyyy, mm] = selectedMonth.split('-');
       const monthTitle = `${BULAN_MELAYU[parseInt(mm, 10) - 1]} ${yyyy}`;
 
       document.getElementById('modalTitle').textContent = `Kosongkan Rekod ${monthTitle}?`;
-      document.getElementById('modalDesc').textContent = `Semua rekod harga untuk bulan ${monthTitle} akan dipadam supaya anda boleh mula merekod bulan baharu dengan bersih.`;
+      document.getElementById('modalDesc').textContent = `Semua rekod harga untuk bulan ${monthTitle} akan dipadam daripada penyimpanan lokal.`;
 
       modalCallback = function () {
         Object.keys(priceRecords).forEach(k => {
@@ -858,7 +901,6 @@ ${hashtag}`;
       }
     });
 
-    // Notifikasi Toast
     let toastTimer = null;
     function showToast(message, icon = '✨') {
       const toast = document.getElementById('toast');
