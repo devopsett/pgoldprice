@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-title" content="Harga GAP">
   <meta name="application-name" content="Harga GAP">
   <meta name="theme-color" content="#020617">
-  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="">
-  <link id="appFavicon" rel="icon" type="image/png" href="">
-  <link id="appManifest" rel="manifest" href="">
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="./icon-192.png">
+  <link id="appFavicon" rel="icon" type="image/png" href="./icon-192.png">
+  <link rel="manifest" href="./manifest.json">
   <title>Rekod Harga GAP - Public Gold</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
@@ -588,57 +588,9 @@
         if (appleIcon) appleIcon.href = iconDataUrl;
         if (favicon) favicon.href = iconDataUrl;
 
-        // Jana Web App Manifest menggunakan Data URI (lebih stabil daripada Blob URL untuk Android Chrome PWA)
-        const pageUrl = new URL('./', window.location.href).href;
-        const manifestObj = {
-          id: pageUrl,
-          name: 'Rekod Harga GAP - Public Gold',
-          short_name: 'Harga GAP',
-          description: 'Aplikasi Rekod Harga Harian Emas GAP Public Gold',
-          start_url: window.location.href,
-          scope: pageUrl,
-          display: 'standalone',
-          orientation: 'portrait',
-          background_color: '#020617',
-          theme_color: '#020617',
-          icons: [
-            {
-              src: iconDataUrl,
-              sizes: '192x192',
-              type: 'image/png',
-              purpose: 'any'
-            },
-            {
-              src: iconDataUrl,
-              sizes: '512x512',
-              type: 'image/png',
-              purpose: 'any'
-            },
-            {
-              src: iconDataUrl,
-              sizes: '512x512',
-              type: 'image/png',
-              purpose: 'maskable'
-            }
-          ]
-        };
-        const manifestEl = document.getElementById('appManifest');
-        if (manifestEl) {
-          manifestEl.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
-        }
-
-        // Daftar Service Worker sebaris (Blob) supaya Android Chrome mengiktirafnya sebagai PWA penuh tanpa lencana Chrome
-        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
-          const swCode = `
-            self.addEventListener('install', (e) => self.skipWaiting());
-            self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
-            self.addEventListener('fetch', (e) => {
-              e.respondWith(fetch(e.request).catch(() => new Response('', { status: 200 })));
-            });
-          `;
-          const swBlob = new Blob([swCode], { type: 'application/javascript' });
-          const swUrl = URL.createObjectURL(swBlob);
-          navigator.serviceWorker.register(swUrl).catch(() => {});
+        // Daftar Service Worker fizikal (sw.js) untuk pemasangan PWA penuh di Android & iOS
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
         }
       } catch (e) {
         console.error('Gagal menjana ikon Home Screen:', e);
